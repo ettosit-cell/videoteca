@@ -24,6 +24,10 @@ h1, h2, p { margin: 0; }
 .sezioni b { display: block; color: inherit; font-size: 17px; font-weight: 700; font-variant-numeric: tabular-nums; }
 .sezioni button[aria-selected="true"] { color: var(--inchiostro); border-color: var(--inchiostro); }
 
+.installa { display: flex; align-items: center; gap: 10px; padding: 10px 6px 10px 14px; background: #eaf1ff; font-size: 13px; line-height: 1.35; }
+.installa p { flex: 1; }
+.installa .si { flex: none; min-height: 34px; padding: 0 14px; border-radius: 17px; background: var(--accento); color: #fff; font-weight: 600; }
+.installa .no { flex: none; width: 36px; height: 36px; color: var(--soffuso); }
 .griglia { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 2px; max-width: 720px; margin: 0 auto; padding: 2px 0 calc(16px + var(--giu)); }
 .tessera { position: relative; aspect-ratio: 9 / 16; overflow: hidden; background: #e9ecf0; display: block; width: 100%; }
 .tessera > img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0; transition: opacity .2s; }

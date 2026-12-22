@@ -311,6 +311,15 @@
     } catch { avvisa('Non riesco a creare l\'invito. Riprova tra poco.'); }
     $('invita').disabled = false;
   };
+  /* ---- come si installa: solo a chi la sta guardando dal browser ---- */
+  const app = navigator.standalone || matchMedia('(display-mode: standalone)').matches, avvisoApp = $('installa');
+  let proposta = null;
+  function istruzioni(t) { if (app || leggi('videoteca.senza-istruzioni')) return; avvisoApp.hidden = false; avvisoApp.querySelector('p').textContent = t; avvisoApp.querySelector('.si').hidden = !proposta; }
+  addEventListener('beforeinstallprompt', e => { e.preventDefault(); proposta = e; istruzioni('Mettila sul telefono come app: si apre dall\'icona.'); });
+  addEventListener('appinstalled', () => { avvisoApp.hidden = true; });
+  avvisoApp.querySelector('.si').onclick = () => { proposta?.prompt(); avvisoApp.hidden = true; };
+  avvisoApp.querySelector('.no').onclick = () => { avvisoApp.hidden = true; scrivi('videoteca.senza-istruzioni', '1'); };
+  if (iphone) istruzioni('Per averla come app: tocca Condividi, poi «Aggiungi alla schermata Home».');
   async function accetta() {
     const t = invito; invito = null;
     const ok = await chiama('videoteca_accetta', { p_invito: t, p_impronta: await impronta(chiave) });
