@@ -1,0 +1,297 @@
+/* Video Wilgo: griglia dei video per stato, a tutto schermo con un tocco. Le sezioni sono in inglese; i francesi hanno la loro.
+   Un video scaricato resta nella memoria del telefono (IndexedDB) finché esiste: parte subito, anche senza rete. */
+(() => {
+  'use strict';
+  const CFG = window.CONFIG, $ = id => document.getElementById(id);
+  const APP = { tiktok: 'TikTok', instagram: 'Instagram', youtube: 'YouTube', snapchat: 'Snapchat', facebook: 'Facebook' };
+  const SEZIONI = [
+    ['pronto', 'Da pubblicare', v => v.lingua === 'en' && v.stato === 'pronto', 'Niente da pubblicare.'],
+    ['pubblicato', 'Pubblicati', v => v.lingua === 'en' && v.stato === 'pubblicato', 'Nessun video in inglese è ancora uscito.'],
+    ['decidere', 'Da decidere', v => v.lingua === 'en' && v.stato === 'decidere', 'Niente da decidere.'],
+    ['fr', 'Francesi', v => v.lingua === 'fr', 'Nessun video in francese.']];
+  const leggi = k => { try { return localStorage.getItem(k); } catch { return null; } };
+  const scrivi = (k, v) => { try { v == null ? localStorage.removeItem(k) : localStorage.setItem(k, v); } catch { /* si va avanti senza */ } };
+  const nodo = (tag, classe, testo) => { const n = document.createElement(tag); if (classe) n.className = classe; if (testo != null) n.textContent = testo; return n; };
+  const bottone = (classe, testo, fa) => { const b = nodo('button', classe, testo); b.type = 'button'; b.onclick = fa; return b; };
+  function disegno(d) {
+    const s = document.createElementNS('http://www.w3.org/2000/svg', 'svg'), p = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+    s.setAttribute('viewBox', '0 0 24 24'); s.setAttribute('aria-hidden', 'true'); p.setAttribute('d', d); s.append(p);
+    return s;
+  }
+  const giorno = (q, ora) => new Intl.DateTimeFormat('it-IT', { day: 'numeric', month: 'short', ...(ora ? { hour: '2-digit', minute: '2-digit' } : {}) }).format(new Date(q));
+
+  let chiave = leggi('wilgo.chiave'), video = [], sezione = leggi('videoteca.sezione'), salvati = new Set();
+  if (!SEZIONI.some(s => s[0] === sezione)) sezione = 'pronto';
+
+  /* ---- memoria del telefono ---- */
+  const base = new Promise((ok, no) => {
+    const r = indexedDB.open('videoteca', 1);
+    r.onupgradeneeded = () => r.result.createObjectStore('file');
+    r.onsuccess = () => ok(r.result); r.onerror = () => no(r.error);
+  });
+  const memoria = (modo, f) => base.then(d => new Promise((ok, no) => {
+    const t = d.transaction('file', modo), q = f(t.objectStore('file'));
+    t.oncomplete = () => ok(q.result); t.onerror = t.onabort = () => no(t.error || new Error('memoria'));
+  }));
+  const prendi = n => memoria('readonly', s => s.get(n));
+
+  /* ---- rete ---- */
+  async function chiama(nome, corpo) {
+    const r = await fetch(`${CFG.url}/rest/v1/rpc/${nome}`, { method: 'POST', cache: 'no-store', headers: { apikey: CFG.chiavePubblica, 'Content-Type': 'application/json' }, body: JSON.stringify(corpo) });
+    if (!r.ok) throw Object.assign(new Error('risposta ' + r.status), { status: r.status });
+    return r.json();
+  }
+  const inCorso = new Map();   // nome del file → { p: promessa, av: quanto è sceso, da 0 a 1 }
+  function scarica(nome, byte) {
+    if (inCorso.has(nome)) return inCorso.get(nome).p;
+    const x = { av: 0 };
+    inCorso.set(nome, x);
+    x.p = (async () => {
+      const r = await fetch(`${CFG.url}/storage/v1/object/authenticated/videoteca/${nome}`, { cache: 'no-store', headers: { apikey: CFG.chiavePubblica, 'x-dispositivo': chiave } });
+      if (!r.ok) throw Object.assign(new Error('risposta ' + r.status), { status: r.status });
+      const l = r.body.getReader(), pezzi = [];
+      let n = 0;
+      for (;;) {
+        const { done, value } = await l.read();
+        if (done) break;
+        pezzi.push(value); n += value.length;
+        if (byte) { x.av = n / byte; segna(nome); }
+      }
+      if (byte && n !== byte) throw new Error('scaricato a metà');
+      const b = new Blob(pezzi, { type: nome.endsWith('mp4') ? 'video/mp4' : 'image/jpeg' });
+      try { await memoria('readwrite', s => s.put(b, nome)); salvati.add(nome); }
+      catch { avvisa('La memoria del telefono è piena: questo video non resta salvato.'); }
+      return b;
+    })().finally(() => { inCorso.delete(nome); segna(nome); pillola(); });
+    segna(nome);
+    return x.p;
+  }
+  const file = async (nome, byte) => (salvati.has(nome) && await prendi(nome)) || scarica(nome, byte);
+  // Aggiorna i cerchi di avanzamento di chi sta scendendo, nella griglia e a tutto schermo.
+  function segna(nome) {
+    const x = inCorso.get(nome);
+    document.querySelectorAll(`[data-file="${nome}"]`).forEach(n => {
+      n.classList.toggle('scende', !!x); n.classList.toggle('salvato', salvati.has(nome)); n.style.setProperty('--av', x ? x.av : 0);
+    });
+  }
+
+  let tAvviso;
+  function avvisa(t) { $('avviso').textContent = t; $('avviso').hidden = false; clearTimeout(tAvviso); tAvviso = setTimeout(() => { $('avviso').hidden = true; }, 4500); }
+
+  /* ---- griglia ---- */
+  const programmato = v => v.app.filter(a => a.stato === 'programmato' && a.quando).map(a => a.quando).sort()[0];
+  const uscito = v => v.app.filter(a => a.stato === 'uscito').map(a => a.quando || '').sort().pop() || '';
+  const PESO = { pronto: 0, decidere: 1, pubblicato: 2 };
+  const lista = id => video.filter(SEZIONI.find(s => s[0] === id)[2]).sort((a, b) => {
+    if (a.stato !== b.stato) return PESO[a.stato] - PESO[b.stato];
+    if (a.stato === 'pubblicato') return uscito(b).localeCompare(uscito(a));
+    const x = programmato(a), y = programmato(b);           // prima quelli con una data, dal più vicino
+    return x && y ? x.localeCompare(y) : x ? -1 : y ? 1 : a.ordine - b.ordine;
+  });
+  // L'altra lingua dello stesso video: per un inglese il francese, per un francese l'inglese.
+  const gemello = v => v.lingua === 'en' ? video.find(x => x.versioneDi === v.id) : video.find(x => x.id === v.versioneDi);
+  function segno(a) { const s = nodo('span', `segno ${a.nome} ${a.stato}`); s.append(disegno(window.ICONE[a.nome])); return s; }
+  const copertine = new Map();
+  async function copertina(img, v) {
+    try {
+      if (!copertine.has(v.copertina)) copertine.set(v.copertina, file(v.copertina).then(b => URL.createObjectURL(b)));
+      img.src = await copertine.get(v.copertina); img.classList.add('c');
+    } catch { copertine.delete(v.copertina); }
+  }
+  function disegna() {
+    $('sezioni').replaceChildren(...SEZIONI.map(([id, nome]) => {
+      const b = bottone('', null, () => { sezione = id; scrivi('videoteca.sezione', id); disegna(); scrollTo(0, 0); });
+      b.setAttribute('role', 'tab'); b.setAttribute('aria-selected', id === sezione);
+      b.append(nodo('b', '', lista(id).length), nome);
+      return b;
+    }));
+    const l = lista(sezione);
+    $('griglia').replaceChildren(...l.map((v, i) => {
+      const t = bottone('tessera', null, () => apri(l, i)), img = nodo('img'), q = programmato(v), fr = v.lingua === 'en' && gemello(v);
+      t.dataset.file = v.video; img.alt = '';
+      t.setAttribute('aria-label', `${v.titolo}. ${v.lingua === 'fr' ? 'In francese. ' : fr ? 'C\'è anche in francese. ' : ''}` + v.app.map(a => `${APP[a.nome]}: ${a.stato === 'uscito' ? 'uscito' : a.stato === 'programmato' ? 'in programma' : 'da pubblicare'}`).join(', '));
+      const giu = nodo('span', 'giu'), s = nodo('span', 'segni'), cima = nodo('span', 'cima');
+      giu.append(disegno('M12 5v13M6 12l6 6 6-6')); s.append(...v.app.map(segno));
+      if (fr) cima.append(nodo('span', 'fr', 'FR ✓'));
+      if (q) cima.append(nodo('span', '', giorno(q, true)));
+      t.append(img, cima, s, giu);
+      if (salvati.has(v.video)) t.classList.add('salvato');
+      copertina(img, v);
+      return t;
+    }));
+    $('vuoto').hidden = l.length > 0;
+    $('vuoto').textContent = video.length ? SEZIONI.find(s => s[0] === sezione)[3] : 'Carico i video…';
+    pillola();
+  }
+
+  /* ---- scarica tutti ---- */
+  let giro = null;   // { fatti, tot, ferma }
+  function pillola() {
+    const p = $('tutti-giu'), m = video.filter(v => !salvati.has(v.video)), fatto = !giro && !m.length;
+    p.hidden = !video.length; p.classList.toggle('fatto', fatto); p.disabled = fatto;
+    p.textContent = giro ? `${giro.fatti} di ${giro.tot} · Ferma` : fatto ? '✓ Tutti sul telefono' : `Scarica tutti · ${Math.ceil(m.reduce((s, v) => s + v.byte, 0) / 1048576)} MB`;
+  }
+  async function scaricaTutti() {
+    if (giro) { giro.ferma = true; return; }
+    const coda = [...new Set(lista(sezione).concat(video))].filter(v => !salvati.has(v.video));
+    const g = giro = { fatti: 0, tot: coda.length, ferma: false };
+    let errori = 0, luce = null;
+    navigator.storage?.persist?.();
+    try { luce = await navigator.wakeLock?.request('screen'); } catch { /* lo schermo può spegnersi */ }
+    pillola();
+    const uno = async () => {
+      while (coda.length && !g.ferma) {
+        const v = coda.shift();
+        try { await scarica(v.video, v.byte); g.fatti++; } catch { errori++; if (!navigator.onLine) g.ferma = true; }
+        pillola();
+      }
+    };
+    await Promise.all([uno(), uno()]);
+    giro = null; luce?.release?.(); pillola();
+    if (errori) avvisa('Qualche video non è sceso. Riprova quando la rete va meglio.');
+  }
+  $('tutti-giu').onclick = scaricaTutti;
+
+  /* ---- a tutto schermo ---- */
+  const lettore = nodo('video'), feed = $('feed'), colore = document.querySelector('meta[name="theme-color"]');
+  lettore.playsInline = true; lettore.loop = true; lettore.preload = 'auto';
+  let quadri = [], attivo = -1, indirizzo = null, turno = 0, guarda = null, daRidisegnare = false;
+  function gruppo(nome, l) {
+    const d = nodo('div', 'dove');
+    d.append(nodo('span', '', nome), ...l.map(a => {
+      const n = nodo(a.link ? 'a' : 'em');
+      if (a.link) { n.href = a.link; n.target = '_blank'; n.rel = 'noopener noreferrer'; }
+      n.setAttribute('aria-label', APP[a.nome] + (a.quando ? ', ' + giorno(a.quando) : ''));
+      n.append(segno(a));
+      if (a.quando) n.append(giorno(a.quando, a.stato === 'programmato'));
+      return n;
+    }));
+    return d;
+  }
+  function quadro(v) {
+    const q = nodo('section', 'quadro'), s = nodo('div', 'schermo'), img = nodo('img'), sotto = nodo('div', 'sotto'), riga = nodo('div', 'titolo');
+    const barra = nodo('input', 'barra'), pausa = nodo('span', 'pausa'), g = gemello(v);
+    q.dataset.file = v.video; img.alt = '';
+    pausa.append(disegno('M6 3.5v17l15-8.5z'));
+    s.append(img, nodo('span', 'attesa'), pausa);
+    riga.append(nodo('h2', '', v.titolo));
+    if (g) riga.append(bottone('gemello', v.lingua === 'en' ? 'FR ✓ Guarda' : 'Guarda in inglese', () => apri([g], 0)));
+    else riga.append(nodo('span', 'manca', v.lingua === 'en' ? 'Francese: non c\'è' : 'Inglese: non c\'è'));
+    sotto.append(riga);
+    if (v.nota) sotto.append(nodo('p', 'nota', v.nota));
+    const fuori = v.app.filter(a => a.stato === 'uscito'), dentro = v.app.filter(a => a.stato !== 'uscito');
+    if (fuori.length) sotto.append(gruppo('Uscito su', fuori));
+    if (dentro.length) sotto.append(gruppo(v.stato === 'decidere' ? 'Andrebbe su' : 'Da pubblicare su', dentro));
+    barra.type = 'range'; barra.min = 0; barra.max = 1000; barra.value = 0; barra.setAttribute('aria-label', 'Punto del video');
+    barra.oninput = () => { if (lettore.duration) lettore.currentTime = barra.value / 1000 * lettore.duration; barra.style.setProperty('--p', barra.value / 10 + '%'); };
+    sotto.append(barra); q.append(s, sotto);
+    s.onclick = () => { if (quadri[attivo]?.q === q && lettore.src) pausaOParti(); };
+    return { q, img, barra, v };
+  }
+  const parti = () => lettore.play().catch(() => quadri[attivo]?.q.classList.add('in-pausa'));
+  const pausaOParti = () => lettore.paused ? parti() : lettore.pause();
+  async function attiva(i) {
+    const x = quadri[i];
+    if (i === attivo || !x) return;
+    const mio = ++turno;
+    quadri[attivo]?.q.classList.remove('in-pausa');
+    attivo = i;
+    lettore.pause(); lettore.removeAttribute('src');
+    [i - 1, i, i + 1].forEach(k => quadri[k] && !quadri[k].img.src && copertina(quadri[k].img, quadri[k].v));
+    x.img.after(lettore); segna(x.v.video);
+    try {
+      const b = await file(x.v.video, x.v.byte);
+      if (mio !== turno) return;
+      if (indirizzo) URL.revokeObjectURL(indirizzo);
+      lettore.src = indirizzo = URL.createObjectURL(b);
+      parti();
+      const dopo = quadri[i + 1]?.v;                       // il prossimo scende mentre guardi questo
+      if (dopo && !salvati.has(dopo.video)) scarica(dopo.video, dopo.byte).catch(() => {});
+    } catch {
+      if (mio === turno) avvisa(navigator.onLine ? 'Non riesco a scaricare questo video. Riprova tra poco.' : 'Questo video non è ancora sul telefono: la prima volta serve internet.');
+    }
+  }
+  lettore.onpause = () => { if (lettore.getAttribute('src') && !document.hidden) quadri[attivo]?.q.classList.add('in-pausa'); };
+  lettore.onplay = () => quadri[attivo]?.q.classList.remove('in-pausa');
+  lettore.ontimeupdate = () => {
+    const b = quadri[attivo]?.barra;
+    if (b && lettore.duration && !b.matches(':active')) { b.value = lettore.currentTime / lettore.duration * 1000; b.style.setProperty('--p', b.value / 10 + '%'); }
+  };
+  function apri(l, i) {
+    navigator.storage?.persist?.();
+    guarda?.disconnect();
+    if (feed.hidden) history.pushState({ aperto: true }, '');   // così il tasto indietro del telefono torna alla griglia
+    turno++; attivo = -1; quadri = l.map(quadro); feed.replaceChildren(...quadri.map(x => x.q));
+    feed.hidden = $('chiudi').hidden = false; document.body.classList.add('fermo'); colore.content = '#000000';
+    feed.scrollTop = quadri[i].q.offsetTop;
+    attiva(i);
+    guarda = new IntersectionObserver(e => e.forEach(x => { if (x.isIntersecting) attiva(quadri.findIndex(k => k.q === x.target)); }), { root: feed, threshold: .6 });
+    quadri.forEach(x => guarda.observe(x.q));
+  }
+  function chiudi() {
+    if (feed.hidden) return;
+    turno++; attivo = -1; guarda?.disconnect(); lettore.pause(); lettore.removeAttribute('src'); lettore.load();
+    if (indirizzo) { URL.revokeObjectURL(indirizzo); indirizzo = null; }
+    feed.hidden = $('chiudi').hidden = true; document.body.classList.remove('fermo'); feed.replaceChildren(); quadri = []; colore.content = '#ffffff';
+    if (daRidisegnare) { daRidisegnare = false; disegna(); }
+  }
+  addEventListener('popstate', chiudi);
+  $('chiudi').onclick = () => history.back();
+  addEventListener('keydown', e => {
+    if (feed.hidden) return;
+    if (e.key === 'Escape') history.back();
+    if (e.key === ' ' && e.target === document.body) { e.preventDefault(); pausaOParti(); }
+  });
+
+  /* ---- elenco e accesso ---- */
+  let tChiedi, tRiprova, mostrato = '';
+  function mostra(dentro) { $('app').hidden = !dentro; $('porta').hidden = dentro; }
+  function applica(l) {
+    const testo = JSON.stringify(l);
+    if (testo === mostrato) return;
+    mostrato = testo; video = l; scrivi('videoteca.elenco', testo);
+    const servono = new Set(l.flatMap(v => [v.video, v.copertina]));   // i file sostituiti si cancellano dal telefono
+    for (const n of [...salvati]) if (!servono.has(n)) { salvati.delete(n); memoria('readwrite', s => s.delete(n)).catch(() => {}); }
+    if (feed.hidden) disegna(); else daRidisegnare = true;
+  }
+  async function aggiorna() {
+    clearTimeout(tRiprova);
+    try {
+      const l = await chiama('videoteca_leggi', { p_chiave: chiave });
+      mostra(true); applica(l);
+    } catch (e) {
+      if (e.status === 403 || e.status === 401) {            // telefono non approvato: via elenco e video, e si chiede di entrare
+        if (!feed.hidden) history.back();
+        scrivi('videoteca.elenco', null); mostrato = ''; video = []; salvati.clear(); memoria('readwrite', s => s.clear()).catch(() => {});
+        mostra(false); chiedi();
+      } else if (!video.length) {
+        mostra(true); $('vuoto').hidden = false; $('vuoto').textContent = 'Non riesco a collegarmi. Riprovo tra poco.'; tRiprova = setTimeout(aggiorna, 5000);
+      }
+    }
+  }
+  async function chiedi() {
+    clearTimeout(tChiedi);
+    if ($('porta').hidden) return;
+    try {
+      const h = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(chiave));
+      const r = await chiama('wilgo_dash_chiedi', { p_impronta: [...new Uint8Array(h)].map(x => x.toString(16).padStart(2, '0')).join('') });
+      if (r.stato === 'dentro') return aggiorna();
+      $('codice').textContent = r.codice.slice(0, 3) + ' ' + r.codice.slice(3); $('porta-errore').textContent = '';
+      tChiedi = setTimeout(chiedi, 3000);
+    } catch { $('porta-errore').textContent = 'Non riesco a collegarmi. Riprovo tra poco.'; tChiedi = setTimeout(chiedi, 10000); }
+  }
+  async function avvia() {
+    if (!/^[A-Za-z0-9_-]{40,60}$/.test(chiave || '')) {
+      chiave = btoa(String.fromCharCode(...crypto.getRandomValues(new Uint8Array(32)))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+      scrivi('wilgo.chiave', chiave); scrivi('videoteca.elenco', null);
+    }
+    try { salvati = new Set(await memoria('readonly', s => s.getAllKeys())); } catch { /* memoria non disponibile: si guarda in rete */ }
+    try { const l = JSON.parse(leggi('videoteca.elenco') || 'null'); if (Array.isArray(l) && l.length) { mostra(true); applica(l); } } catch { /* copia rovinata */ }
+    aggiorna();
+    document.addEventListener('visibilitychange', () => { if (document.hidden) lettore.pause(); else if (!$('porta').hidden) chiedi(); else aggiorna(); });
+    addEventListener('online', () => { if ($('porta').hidden) aggiorna(); else chiedi(); });
+    setInterval(() => { if (!document.hidden && $('porta').hidden) aggiorna(); }, 300000);
+  }
+  if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
+  avvia();
+})();

@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Video Wilgo</title>
+<meta name="robots" content="noindex, nofollow, noarchive">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' blob: data:; media-src blob:; connect-src 'self' https://vznnnyidmhhjmdetssvk.supabase.co; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
+<meta name="theme-color" content="#ffffff">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Video Wilgo">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" sizes="192x192" href="icona-192.png">
+<link rel="apple-touch-icon" href="icona-180.png">
+<link rel="stylesheet" href="stile.css?v=1">
+</head>
+<body>
+<main id="app" hidden>
+  <header class="testa">
+    <div class="riga">
+      <img src="icona-192.png" alt="" width="36" height="36">
+      <h1>Video Wilgo</h1>
+      <button id="tutti-giu" class="pillola" type="button" hidden></button>
+    </div>
+    <nav id="sezioni" class="sezioni" role="tablist" aria-label="Sezioni"></nav>
+  </header>
+  <section id="griglia" class="griglia"></section>
+  <p id="vuoto" class="vuoto" hidden></p>
+</main>
+
+<div id="feed" class="feed" hidden></div>
+<button id="chiudi" class="chiudi" type="button" aria-label="Torna ai video" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 4 7 12l8 8"/></svg></button>
+
+<section id="porta" class="porta" hidden>
+  <img src="icona-192.png" alt="" width="72" height="72">
+  <h2>Un attimo…</h2>
+  <p>Questo telefono va riconosciuto una volta sola, poi si apre sempre da solo. Il codice è</p>
+  <p id="codice" class="codice" aria-live="polite">…</p>
+  <p id="porta-errore" role="alert"></p>
+</section>
+<p id="avviso" class="avviso" role="status" hidden></p>
+<script src="config.js?v=1"></script>
+<script src="icone.js?v=1"></script>
+<script src="app.js?v=1"></script>
+</body>
+</html>
