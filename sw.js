@@ -1,7 +1,12 @@
 // Fa aprire l'app subito e anche senza rete. I video non passano di qui: li tiene app.js nella memoria del telefono.
-const NOME = 'videoteca-guscio';
+const NOME = 'videoteca-2';   // a ogni rilascio si alza, insieme ai ?v= di index.html: chi ha l'app aperta la rivede aggiornata
 self.addEventListener('install', () => self.skipWaiting());
-self.addEventListener('activate', e => e.waitUntil(self.clients.claim()));
+self.addEventListener('activate', e => e.waitUntil((async () => {
+  const vecchi = (await caches.keys()).filter(k => k !== NOME);
+  await Promise.all(vecchi.map(k => caches.delete(k)));
+  await self.clients.claim();
+  if (vecchi.length) for (const c of await self.clients.matchAll({ type: 'window' })) c.navigate(c.url).catch(() => {});
+})()));
 self.addEventListener('fetch', e => {
   const u = new URL(e.request.url);
   if (e.request.method !== 'GET' || u.origin !== location.origin || !u.pathname.startsWith('/videoteca/')) return;

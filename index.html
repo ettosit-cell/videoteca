@@ -14,7 +14,7 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" sizes="192x192" href="icona-192.png">
 <link rel="apple-touch-icon" href="icona-180.png">
-<link rel="stylesheet" href="stile.css?v=1">
+<link rel="stylesheet" href="stile.css?v=2">
 </head>
 <body>
 <main id="app" hidden>
@@ -23,6 +23,7 @@
       <img src="icona-192.png" alt="" width="36" height="36">
       <h1>Video Wilgo</h1>
       <button id="tutti-giu" class="pillola" type="button" hidden></button>
+      <button id="invita" class="tondo" type="button" aria-label="Invita qualcuno a vedere i video" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9.5 11.5a3.75 3.75 0 1 0 0-7.5 3.75 3.75 0 0 0 0 7.5zM3 20c0-3.6 2.9-6 6.5-6s6.5 2.4 6.5 6M19 8v6M16 11h6"/></svg></button>
     </div>
     <nav id="sezioni" class="sezioni" role="tablist" aria-label="Sezioni"></nav>
   </header>
@@ -36,13 +37,13 @@
 <section id="porta" class="porta" hidden>
   <img src="icona-192.png" alt="" width="72" height="72">
   <h2>Un attimo…</h2>
-  <p>Questo telefono va riconosciuto una volta sola, poi si apre sempre da solo. Il codice è</p>
+  <p id="porta-testo">Questo telefono va riconosciuto una volta sola, poi si apre sempre da solo. Il codice è</p>
   <p id="codice" class="codice" aria-live="polite">…</p>
   <p id="porta-errore" role="alert"></p>
 </section>
 <p id="avviso" class="avviso" role="status" hidden></p>
-<script src="config.js?v=1"></script>
-<script src="icone.js?v=1"></script>
-<script src="app.js?v=1"></script>
+<script src="config.js?v=2"></script>
+<script src="icone.js?v=2"></script>
+<script src="app.js?v=2"></script>
 </body>
 </html>

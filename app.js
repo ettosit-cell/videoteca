@@ -129,7 +129,7 @@
   function pillola() {
     const p = $('tutti-giu'), m = video.filter(v => !salvati.has(v.video)), fatto = !giro && !m.length;
     p.hidden = !video.length; p.classList.toggle('fatto', fatto); p.disabled = fatto;
-    p.textContent = giro ? `${giro.fatti} di ${giro.tot} · Ferma` : fatto ? '✓ Tutti sul telefono' : `Scarica tutti · ${Math.ceil(m.reduce((s, v) => s + v.byte, 0) / 1048576)} MB`;
+    p.textContent = giro ? `${giro.fatti} di ${giro.tot} · Ferma` : fatto ? '✓ Salvati' : `Scarica · ${Math.ceil(m.reduce((s, v) => s + v.byte, 0) / 1048576)} MB`;
   }
   async function scaricaTutti() {
     if (giro) { giro.ferma = true; return; }
@@ -243,6 +243,31 @@
     if (e.key === ' ' && e.target === document.body) { e.preventDefault(); pausaOParti(); }
   });
 
+  /* ---- inviti: un link che fa entrare senza codice, solo ai video ---- */
+  const casuale = n => btoa(String.fromCharCode(...crypto.getRandomValues(new Uint8Array(n)))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+  const impronta = async t => [...new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(t)))].map(x => x.toString(16).padStart(2, '0')).join('');
+  let invito = (location.hash.match(/^#invito=([A-Za-z0-9_-]{20,40})$/) || [])[1];
+  const iphone = /iPhone|iPad|iPod/.test(navigator.userAgent);
+  // Sull'iPhone l'icona sulla schermata Home ha una memoria sua: deve ripartire da questo stesso link, invito compreso.
+  if (invito && iphone && !navigator.standalone) document.querySelector('link[rel="manifest"]')?.remove();
+  $('invita').onclick = async () => {
+    $('invita').disabled = true;
+    try {
+      const segreto = casuale(20), url = `${location.origin}/videoteca/#invito=${segreto}`;
+      await chiama('videoteca_invita', { p_chiave: chiave, p_impronta: await impronta(segreto) });
+      const testo = 'I video di Wilgo sul telefono. Apri il link e aggiungilo alla schermata Home. Vale 7 giorni.';
+      try { await navigator.share({ title: 'Video Wilgo', text: testo, url }); }
+      catch (e) { if (e.name !== 'AbortError') { await navigator.clipboard.writeText(`${testo} ${url}`); avvisa('Link d\'invito copiato: incollalo nella chat. Vale 7 giorni.'); } }
+    } catch { avvisa('Non riesco a creare l\'invito. Riprova tra poco.'); }
+    $('invita').disabled = false;
+  };
+  async function accetta() {
+    const t = invito; invito = null;
+    const ok = await chiama('videoteca_accetta', { p_invito: t, p_impronta: await impronta(chiave) });
+    if (!ok) $('porta-testo').textContent = 'Questo invito è scaduto: fattene mandare un altro, oppure manda questo codice a chi ti ha invitato.';
+    return ok;
+  }
+
   /* ---- elenco e accesso ---- */
   let tChiedi, tRiprova, mostrato = '';
   function mostra(dentro) { $('app').hidden = !dentro; $('porta').hidden = dentro; }
@@ -259,7 +284,10 @@
     try {
       const l = await chiama('videoteca_leggi', { p_chiave: chiave });
       mostra(true); applica(l);
+      if (location.hash && (!iphone || navigator.standalone)) history.replaceState(null, '', location.pathname);
+      if ($('invita').hidden) chiama('videoteca_invita', { p_chiave: chiave }).then(si => { $('invita').hidden = !si; }, () => {});
     } catch (e) {
+      if (e.status === 403 && invito) { try { if (await accetta()) return aggiorna(); } catch { /* si prova col codice */ } }
       if (e.status === 403 || e.status === 401) {            // telefono non approvato: via elenco e video, e si chiede di entrare
         if (!feed.hidden) history.back();
         scrivi('videoteca.elenco', null); mostrato = ''; video = []; salvati.clear(); memoria('readwrite', s => s.clear()).catch(() => {});
@@ -273,8 +301,7 @@
     clearTimeout(tChiedi);
     if ($('porta').hidden) return;
     try {
-      const h = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(chiave));
-      const r = await chiama('wilgo_dash_chiedi', { p_impronta: [...new Uint8Array(h)].map(x => x.toString(16).padStart(2, '0')).join('') });
+      const r = await chiama('wilgo_dash_chiedi', { p_impronta: await impronta(chiave) });
       if (r.stato === 'dentro') return aggiorna();
       $('codice').textContent = r.codice.slice(0, 3) + ' ' + r.codice.slice(3); $('porta-errore').textContent = '';
       tChiedi = setTimeout(chiedi, 3000);
@@ -282,7 +309,7 @@
   }
   async function avvia() {
     if (!/^[A-Za-z0-9_-]{40,60}$/.test(chiave || '')) {
-      chiave = btoa(String.fromCharCode(...crypto.getRandomValues(new Uint8Array(32)))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+      chiave = casuale(32);
       scrivi('wilgo.chiave', chiave); scrivi('videoteca.elenco', null);
     }
     try { salvati = new Set(await memoria('readonly', s => s.getAllKeys())); } catch { /* memoria non disponibile: si guarda in rete */ }
