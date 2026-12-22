@@ -78,6 +78,50 @@
   let tAvviso;
   function avvisa(t) { $('avviso').textContent = t; $('avviso').hidden = false; clearTimeout(tAvviso); tAvviso = setTimeout(() => { $('avviso').hidden = true; }, 4500); }
 
+  /* ---- voti: da 1 a 5 stelle, salvati qui e nel database; senza rete partono dopo ---- */
+  const STELLA = 'M12 2.6l2.9 5.9 6.5.95-4.7 4.6 1.1 6.45L12 17.45 6.2 20.5l1.1-6.45-4.7-4.6 6.5-.95z';
+  const daJson = k => { try { const o = JSON.parse(leggi(k)); return o && typeof o === 'object' ? o : {}; } catch { return {}; } };
+  let voti = daJson('videoteca.voti'), daMandare = daJson('videoteca.voti-da-mandare');
+  function vota(id, n) {
+    if (n) voti[id] = n; else delete voti[id];
+    daMandare[id] = n;
+    scrivi('videoteca.voti', JSON.stringify(voti)); scrivi('videoteca.voti-da-mandare', JSON.stringify(daMandare));
+    daRidisegnare = true; mandaVoti();
+  }
+  let mando = false;
+  async function mandaVoti() {
+    if (mando) return;
+    mando = true;
+    try {
+      for (let id; (id = Object.keys(daMandare)[0]);) {
+        const n = daMandare[id];
+        await chiama('videoteca_vota', { p_chiave: chiave, p_video: id, p_stelle: n });
+        if (daMandare[id] === n) delete daMandare[id];      // se nel frattempo è cambiato, si rimanda
+        scrivi('videoteca.voti-da-mandare', JSON.stringify(daMandare));
+      }
+    } catch { /* senza rete: al prossimo aggiornamento */ }
+    mando = false;
+  }
+  async function leggiVoti() {
+    await mandaVoti();
+    const v = { ...await chiama('videoteca_voti', { p_chiave: chiave }) };
+    for (const [id, n] of Object.entries(daMandare)) if (n) v[id] = n; else delete v[id];
+    if (JSON.stringify(v) === JSON.stringify(voti)) return;
+    voti = v; scrivi('videoteca.voti', JSON.stringify(voti));
+    if (feed.hidden) disegna(); else daRidisegnare = true;
+  }
+  function stelle(v) {
+    const r = nodo('div', 'stelle');
+    r.setAttribute('role', 'group'); r.setAttribute('aria-label', 'Il tuo voto');
+    const segnaVoto = () => [...r.children].forEach((b, i) => { b.classList.toggle('piena', i < (voti[v.id] || 0)); b.setAttribute('aria-pressed', i + 1 === voti[v.id]); });
+    for (let n = 1; n <= 5; n++) {
+      const b = bottone('', null, () => { vota(v.id, voti[v.id] === n ? 0 : n); segnaVoto(); });   // toccare lo stesso voto lo toglie
+      b.setAttribute('aria-label', n === 1 ? '1 stella' : n + ' stelle'); b.append(disegno(STELLA)); r.append(b);
+    }
+    segnaVoto();
+    return r;
+  }
+
   /* ---- griglia ---- */
   const programmato = v => v.app.filter(a => a.stato === 'programmato' && a.quando).map(a => a.quando).sort()[0];
   const uscito = v => v.app.filter(a => a.stato === 'uscito').map(a => a.quando || '').sort().pop() || '';
@@ -115,10 +159,16 @@
       if (fr) cima.append(nodo('span', 'fr', 'FR ✓'));
       if (q) cima.append(nodo('span', '', giorno(q, true)));
       t.append(img, cima, s, giu);
+      if (voti[v.id]) {
+        const w = nodo('span', 'voto');
+        for (let n = 1; n <= 5; n++) { const d = disegno(STELLA); if (n <= voti[v.id]) d.setAttribute('class', 'piena'); w.append(d); }
+        t.append(w); t.setAttribute('aria-label', `${t.getAttribute('aria-label')}. Il tuo voto: ${voti[v.id]} su 5`);
+      }
       if (salvati.has(v.video)) t.classList.add('salvato');
       copertina(img, v);
       return t;
     }));
+    $('votati').textContent = l.length ? `Votati ${l.filter(v => voti[v.id]).length} di ${l.length}` : '';
     $('vuoto').hidden = l.length > 0;
     $('vuoto').textContent = video.length ? SEZIONI.find(s => s[0] === sezione)[3] : 'Carico i video…';
     pillola();
@@ -177,7 +227,7 @@
     riga.append(nodo('h2', '', v.titolo));
     if (g) riga.append(bottone('gemello', v.lingua === 'en' ? 'FR ✓ Guarda' : 'Guarda in inglese', () => apri([g], 0)));
     else riga.append(nodo('span', 'manca', v.lingua === 'en' ? 'Francese: non c\'è' : 'Inglese: non c\'è'));
-    sotto.append(riga);
+    sotto.append(riga, stelle(v));
     if (v.nota) sotto.append(nodo('p', 'nota', v.nota));
     const fuori = v.app.filter(a => a.stato === 'uscito'), dentro = v.app.filter(a => a.stato !== 'uscito');
     if (fuori.length) sotto.append(gruppo('Uscito su', fuori));
@@ -285,12 +335,13 @@
       const l = await chiama('videoteca_leggi', { p_chiave: chiave });
       mostra(true); applica(l);
       if (location.hash && (!iphone || navigator.standalone)) history.replaceState(null, '', location.pathname);
+      leggiVoti().catch(() => {});
       if ($('invita').hidden) chiama('videoteca_invita', { p_chiave: chiave }).then(si => { $('invita').hidden = !si; }, () => {});
     } catch (e) {
       if (e.status === 403 && invito) { try { if (await accetta()) return aggiorna(); } catch { /* si prova col codice */ } }
       if (e.status === 403 || e.status === 401) {            // telefono non approvato: via elenco e video, e si chiede di entrare
         if (!feed.hidden) history.back();
-        scrivi('videoteca.elenco', null); mostrato = ''; video = []; salvati.clear(); memoria('readwrite', s => s.clear()).catch(() => {});
+        ['elenco', 'voti', 'voti-da-mandare'].forEach(k => scrivi('videoteca.' + k, null)); voti = {}; daMandare = {}; mostrato = ''; video = []; salvati.clear(); memoria('readwrite', s => s.clear()).catch(() => {});
         mostra(false); chiedi();
       } else if (!video.length) {
         mostra(true); $('vuoto').hidden = false; $('vuoto').textContent = 'Non riesco a collegarmi. Riprovo tra poco.'; tRiprova = setTimeout(aggiorna, 5000);

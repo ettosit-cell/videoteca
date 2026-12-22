@@ -12,7 +12,9 @@ h1, h2, p { margin: 0; }
 .testa { position: sticky; top: 0; z-index: 2; background: var(--fondo); padding-top: var(--su); }
 .riga { display: flex; align-items: center; gap: 10px; height: 52px; padding: 0 14px; }
 .riga img { border-radius: 50%; }
-.riga h1 { flex: 1; min-width: 0; font-size: 18px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.nome { flex: 1; min-width: 0; line-height: 1.2; }
+.nome p { color: var(--soffuso); font-size: 12px; font-variant-numeric: tabular-nums; }
+.riga h1 { font-size: 17px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .pillola { flex: none; min-height: 34px; padding: 0 12px; border-radius: 17px; background: #eef1f5; font-size: 13px; font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; }
 .pillola.fatto { background: none; padding: 0; color: var(--verde); cursor: default; }
 .tondo { flex: none; width: 36px; height: 36px; border-radius: 50%; background: #eef1f5; display: grid; place-items: center; }
@@ -26,8 +28,16 @@ h1, h2, p { margin: 0; }
 .tessera { position: relative; aspect-ratio: 9 / 16; overflow: hidden; background: #e9ecf0; display: block; width: 100%; }
 .tessera > img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0; transition: opacity .2s; }
 .tessera > img.c { opacity: 1; }
-.tessera::after { content: ""; position: absolute; inset: auto 0 0; height: 64px; background: linear-gradient(transparent, rgba(0, 0, 0, .55)); }
+.tessera::after { content: ""; position: absolute; inset: auto 0 0; height: 72px; background: linear-gradient(transparent, rgba(0, 0, 0, .6)); }
 .tessera .segni { position: absolute; z-index: 1; left: 6px; bottom: 6px; }
+.voto { position: absolute; z-index: 1; left: 5px; bottom: 28px; display: flex; gap: 1px; padding: 2px 5px; border-radius: 10px; background: rgba(0, 0, 0, .62); }
+.voto svg { width: 14px; height: 14px; fill: rgba(255, 255, 255, .35); }
+.voto svg.piena { fill: #ffc42e; }
+.stelle { display: flex; margin: 2px 0 0 -7px; }
+.stelle button { width: 42px; height: 38px; display: grid; place-items: center; }
+.stelle svg { width: 28px; height: 28px; fill: rgba(255, 255, 255, .42); transition: transform .12s; }
+.stelle .piena svg { fill: #ffc42e; }
+.stelle button:active svg { transform: scale(1.2); }
 .segni { display: flex; gap: 3px; }
 .segno { width: 18px; height: 18px; border-radius: 50%; display: grid; place-items: center; background: rgba(0, 0, 0, .5); color: #fff; }
 .segno svg { width: 11px; height: 11px; fill: currentColor; display: block; }
