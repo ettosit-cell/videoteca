@@ -1,0 +1,255 @@
+/* Le sezioni della dashboard dentro l'app. Tutto vale solo dentro .cruscotto e le classi cominciano per c-, così la parte dei video non cambia. */
+.cruscotto { color-scheme: light; --fondo: #f1f3f8; --fondo-2: #f7f8fb; --carta: #ffffff; --inchiostro: #141b2b; --inchiostro-2: #596277; --inchiostro-3: #8a92a6; --riga: #e2e6ee; --riga-forte: #c3cad8; --lato: #0f1a33; --lato-testo: #b9c4dc; --lato-attivo: rgba(255, 255, 255, 0.1); --accento: #23408f; --accento-su: #ffffff; --accento-velo: #e8edfb; --bene: #0b6e2b; --bene-velo: #e2f4e7; --avviso: #7a5200; --avviso-velo: #fcf0d2; --critico: #b3261e; --critico-velo: #fde8e6; --c-tiktok: #00b894; --c-snapchat: #f2a600; --c-instagram: #ee7fac; --c-facebook: #257de0; --c-youtube: #ec4647; --ombra: 0 1px 2px rgba(20, 27, 43, 0.05), 0 4px 14px rgba(20, 27, 43, 0.04); --font: "Figtree", system-ui, -apple-system, "Segoe UI", sans-serif; --r-scheda: 14px; --r-btn: 9px; }
+.cruscotto * { box-sizing: border-box; }
+.cruscotto h1, .cruscotto h2, .cruscotto h3, .cruscotto p, .cruscotto ul, .cruscotto ol { margin: 0; }
+.cruscotto ul, .cruscotto ol { padding: 0; list-style: none; }
+.cruscotto h1, .cruscotto h2, .cruscotto h3 { text-wrap: balance; }
+.cruscotto button, .cruscotto input { font: inherit; color: inherit; }
+.cruscotto a { color: var(--accento); }
+.cruscotto svg { display: block; }
+.cruscotto .c-nascosto { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.cruscotto :focus-visible { outline: 2px solid var(--accento); outline-offset: 2px; }
+.cruscotto .c-testa { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+.cruscotto h1 { font-size: 24px; font-weight: 700; letter-spacing: -0.01em; line-height: 1.15; }
+.cruscotto .c-sotto { color: var(--inchiostro-2); font-size: 13.5px; margin-top: 2px; }
+.cruscotto .c-chi-btn { display: inline-flex; align-items: center; gap: 8px; border: 1px solid var(--riga-forte); background: var(--carta); border-radius: 999px; padding: 5px 12px 5px 6px; cursor: pointer; font-weight: 600; font-size: 14px; }
+.cruscotto .c-chi-btn:hover { border-color: var(--accento); }
+.cruscotto .c-chi-btn.c-vuoto { padding-left: 12px; }
+.cruscotto .c-faccia { width: 24px; height: 24px; border-radius: 50%; flex: none; display: inline-grid; place-items: center; background: var(--accento-velo); color: var(--accento); font-size: 12px; font-weight: 700; line-height: 1; }
+.cruscotto .c-avvisi { display: flex; flex-direction: column; gap: 8px; }
+.cruscotto .c-avvisi:empty { display: none; }
+.cruscotto .c-avviso { display: flex; align-items: center; gap: 10px 14px; flex-wrap: wrap; padding: 10px 14px; border-radius: 11px; font-size: 14px; background: var(--avviso-velo); color: var(--inchiostro); border: 1px solid color-mix(in srgb, var(--avviso) 30%, transparent); }
+.cruscotto .c-avviso strong { color: var(--avviso); }
+.cruscotto .c-avviso.c-neutro { background: var(--accento-velo); border-color: color-mix(in srgb, var(--accento) 25%, transparent); }
+.cruscotto .c-avviso.c-neutro strong { color: var(--accento); }
+.cruscotto .c-avviso p { flex: 1 1 220px; }
+.cruscotto .c-scheda { background: var(--carta); border: 1px solid var(--riga); border-radius: var(--r-scheda); box-shadow: var(--ombra); padding: 16px; min-width: 0; display: flex; flex-direction: column; gap: 12px; }
+.cruscotto .c-scheda-testa { display: flex; align-items: center; justify-content: space-between; gap: 8px 12px; flex-wrap: wrap; }
+.cruscotto h2 { font-size: 18px; font-weight: 700; line-height: 1.2; }
+.cruscotto h3 { font-size: 15.5px; font-weight: 600; line-height: 1.25; }
+.cruscotto .c-sezione-testa > * { min-width: 0; }
+.cruscotto .c-sezione-testa { display: flex; align-items: center; justify-content: space-between; gap: 10px 16px; flex-wrap: wrap; margin-bottom: 12px; }
+.cruscotto .c-griglia { display: grid; gap: 16px; grid-template-columns: minmax(0, 1fr); }
+@media (min-width: 1024px) {
+  .cruscotto .c-g-cal { grid-template-columns: minmax(0, 1.9fr) minmax(300px, 1fr); align-items: start; }
+  .cruscotto .c-g-ana { grid-template-columns: minmax(0, 1.9fr) minmax(300px, 1fr); align-items: start; }
+  .cruscotto .c-g-ana .c-larga { grid-column: 1 / -1; }
+  .cruscotto .c-scheda { padding: 18px 20px; }
+}
+.cruscotto .c-nota { color: var(--inchiostro-2); font-size: 13px; }
+.cruscotto .c-vuoto-msg { color: var(--inchiostro-2); font-size: 14px; padding: 18px 12px; text-align: center; border: 1px dashed var(--riga-forte); border-radius: 10px; display: flex; flex-direction: column; align-items: center; gap: 10px; }
+.cruscotto .c-btn { border: 1px solid var(--riga-forte); background: var(--carta); color: var(--inchiostro); border-radius: var(--r-btn); padding: 7px 12px; cursor: pointer; font-weight: 600; font-size: 14px; line-height: 1.2; white-space: nowrap; }
+.cruscotto .c-btn:hover { border-color: var(--accento); }
+.cruscotto .c-btn:disabled { opacity: 0.5; cursor: default; border-color: var(--riga-forte); }
+.cruscotto .c-btn.c-primario { background: var(--accento); border-color: var(--accento); color: var(--accento-su); }
+.cruscotto .c-btn.c-primario:hover { filter: brightness(1.1); }
+.cruscotto .c-btn.c-piccolo { padding: 5px 10px; font-size: 13px; }
+.cruscotto .c-btn.c-icona { padding: 5px; display: inline-grid; place-items: center; }
+.cruscotto .c-btn.c-icona svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.cruscotto .c-btn.c-sottile { border-color: transparent; background: transparent; color: var(--inchiostro-2); padding: 5px 8px; font-size: 13px; }
+.cruscotto .c-btn.c-sottile:hover { color: var(--inchiostro); background: var(--fondo-2); }
+.cruscotto .c-kpi { display: grid; gap: 12px; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+@media (min-width: 900px) {
+  .cruscotto .c-kpi { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; }
+}
+.cruscotto .c-tessera { background: var(--carta); border: 1px solid var(--riga); border-radius: var(--r-scheda); box-shadow: var(--ombra); padding: 14px 14px 12px; min-width: 0; display: flex; flex-direction: column; gap: 4px; }
+.cruscotto .c-tessera .c-etichetta { color: var(--inchiostro-2); font-size: 13px; font-weight: 500; line-height: 1.25; }
+.cruscotto .c-tessera .c-valore { font-size: 26px; font-weight: 700; letter-spacing: -0.01em; line-height: 1.15; overflow-wrap: anywhere; }
+.cruscotto .c-tessera .c-dett { color: var(--inchiostro-2); font-size: 12.5px; line-height: 1.3; }
+.cruscotto .c-tessera .c-scintilla { margin-top: 6px; height: 32px; }
+.cruscotto .c-tessera .c-scintilla svg { width: 100%; height: 32px; overflow: visible; }
+@media (min-width: 900px) {
+  .cruscotto .c-tessera { padding: 16px 18px 14px; }
+  .cruscotto .c-tessera .c-valore { font-size: 30px; }
+}
+.cruscotto .c-legenda { display: flex; flex-wrap: wrap; gap: 6px 14px; font-size: 13px; color: var(--inchiostro-2); }
+.cruscotto .c-legenda li { display: inline-flex; align-items: center; gap: 6px; }
+.cruscotto .c-tassello { width: 10px; height: 10px; border-radius: 3px; background: var(--c); flex: none; }
+.cruscotto .c-tratto { width: 14px; height: 0; border-top: 2px solid var(--c); border-radius: 2px; flex: none; }
+.cruscotto .c-punto { width: 8px; height: 8px; border-radius: 50%; background: var(--c); flex: none; }
+.cruscotto .c-cal-comandi { display: flex; align-items: center; gap: 6px; }
+.cruscotto .c-cal-mese { min-width: 9.5em; text-align: center; font-size: 15px; font-weight: 600; text-transform: capitalize; }
+.cruscotto .c-cal { container-type: inline-size; }
+.cruscotto .c-cal-nomi { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); font-size: 12px; color: var(--inchiostro-2); font-weight: 600; text-transform: uppercase; letter-spacing: 0.04em; padding: 0 0 6px; }
+.cruscotto .c-cal-nomi span { padding-left: 8px; }
+.cruscotto .c-cal-griglia { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); border-top: 1px solid var(--riga); border-left: 1px solid var(--riga); border-radius: 10px; overflow: hidden; }
+.cruscotto .c-giorno { appearance: none; border: 0; border-right: 1px solid var(--riga); border-bottom: 1px solid var(--riga); background: var(--carta); text-align: left; cursor: pointer; min-width: 0; min-height: 96px; padding: 5px; display: flex; flex-direction: column; gap: 3px; align-items: stretch; }
+.cruscotto .c-giorno:hover { background: var(--fondo-2); }
+.cruscotto .c-giorno.c-fuori { background: var(--fondo-2); }
+.cruscotto .c-giorno.c-fuori .c-num { color: var(--inchiostro-3); }
+.cruscotto .c-giorno .c-num { font-size: 13px; font-weight: 600; width: 24px; height: 24px; flex: none; display: grid; place-items: center; border-radius: 50%; font-variant-numeric: tabular-nums; }
+.cruscotto .c-giorno.c-oggi .c-num { background: var(--accento); color: var(--accento-su); }
+.cruscotto .c-giorno.c-scelto { box-shadow: inset 0 0 0 2px var(--accento); }
+.cruscotto .c-giorno:focus-visible { outline-offset: -2px; }
+.cruscotto .c-chips { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.cruscotto .c-chip { display: flex; align-items: center; gap: 5px; min-width: 0; font-size: 11.5px; line-height: 1.3; padding: 2px 4px 2px 0; border-radius: 5px; background: color-mix(in srgb, var(--c) 15%, var(--carta)); white-space: nowrap; overflow: hidden; }
+.cruscotto .c-chip::before { content: ""; align-self: stretch; width: 3px; border-radius: 2px; background: var(--c); flex: none; }
+.cruscotto .c-chip .c-ora { font-variant-numeric: tabular-nums; font-weight: 600; }
+.cruscotto .c-chip .c-dove { overflow: hidden; text-overflow: ellipsis; }
+.cruscotto .c-chip .c-dove-corto { display: none; }
+.cruscotto .c-chip.c-fatto { background: transparent; box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--c) 40%, var(--riga)); }
+.cruscotto .c-altri { font-size: 11px; color: var(--inchiostro-2); padding-left: 3px; }
+.cruscotto .c-punti { display: none; flex-wrap: wrap; gap: 3px; justify-content: center; }
+.cruscotto .c-punti .c-punto { width: 6px; height: 6px; }
+@container (max-width: 860px) {
+  .cruscotto .c-chip .c-dove-lungo { display: none; }
+  .cruscotto .c-chip .c-dove-corto { display: inline; }
+}
+@container (max-width: 620px) {
+  .cruscotto .c-chip .c-ora { display: none; }
+  .cruscotto .c-chip { font-weight: 600; }
+}
+@container (max-width: 470px) {
+  .cruscotto .c-chips, .cruscotto .c-altri { display: none; }
+  .cruscotto .c-punti { display: flex; }
+  .cruscotto .c-giorno { min-height: 54px; align-items: center; padding: 5px 2px; gap: 4px; }
+  .cruscotto .c-cal-nomi span { padding-left: 0; text-align: center; }
+}
+.cruscotto .c-cal-giorno { display: flex; flex-direction: column; gap: 8px; }
+.cruscotto .c-cal-giorno h3::first-letter { text-transform: uppercase; }
+.cruscotto .c-uscite { display: flex; flex-direction: column; gap: 6px; }
+.cruscotto .c-uscita { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 2px 10px; align-items: center; padding: 8px 10px 8px 12px; border-radius: 10px; background: var(--fondo-2); border-left: 3px solid var(--c); }
+.cruscotto .c-uscita .c-ora { font-weight: 700; font-variant-numeric: tabular-nums; font-size: 14px; }
+.cruscotto .c-uscita .c-titolo { font-weight: 600; overflow-wrap: anywhere; }
+.cruscotto .c-uscita .c-meta { grid-column: 2 / -1; color: var(--inchiostro-2); font-size: 13px; display: flex; flex-wrap: wrap; gap: 2px 10px; align-items: center; }
+.cruscotto .c-uscita .c-meta a { font-weight: 600; }
+.cruscotto .c-pill { display: inline-flex; align-items: center; gap: 5px; font-size: 12px; font-weight: 600; line-height: 1; padding: 4px 8px; border-radius: 999px; background: var(--fondo-2); color: var(--inchiostro-2); border: 1px solid var(--riga); white-space: nowrap; }
+.cruscotto .c-pill svg { width: 11px; height: 11px; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+.cruscotto .c-pill.c-bene { background: var(--bene-velo); color: var(--bene); border-color: transparent; }
+.cruscotto .c-pill.c-avv { background: var(--avviso-velo); color: var(--avviso); border-color: transparent; }
+.cruscotto .c-pill.c-crit { background: var(--critico-velo); color: var(--critico); border-color: transparent; }
+.cruscotto .c-pill.c-persona { background: var(--accento-velo); color: var(--accento); border-color: transparent; }
+.cruscotto .c-conta { color: var(--inchiostro-2); font-size: 13px; }
+.cruscotto .c-nuova { display: flex; gap: 8px; }
+.cruscotto .c-nuova input { flex: 1; min-width: 0; font-size: 16px; border: 1px solid var(--riga-forte); border-radius: var(--r-btn); padding: 7px 10px; background: var(--carta); }
+.cruscotto .c-nuova input::placeholder { color: var(--inchiostro-3); }
+.cruscotto .c-cose { display: flex; flex-direction: column; }
+.cruscotto .c-cosa { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 4px 10px; align-items: start; padding: 10px 0; border-top: 1px solid var(--riga); }
+.cruscotto .c-cose .c-cosa:first-child { border-top: 0; }
+.cruscotto .c-spunta { appearance: none; width: 24px; height: 24px; margin-top: 1px; flex: none; cursor: pointer; border: 2px solid var(--riga-forte); border-radius: 7px; background: var(--carta); display: grid; place-items: center; padding: 0; }
+.cruscotto .c-spunta svg { width: 14px; height: 14px; fill: none; stroke: transparent; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
+.cruscotto .c-spunta:hover { border-color: var(--bene); }
+.cruscotto .c-spunta:hover svg { stroke: var(--bene); }
+.cruscotto .c-spunta:disabled { opacity: 0.45; cursor: default; }
+.cruscotto .c-cosa .c-testo { overflow-wrap: anywhere; line-height: 1.35; }
+.cruscotto .c-cosa .c-sotto-riga { grid-column: 2; display: flex; flex-wrap: wrap; gap: 6px 8px; align-items: center; }
+.cruscotto .c-cosa.c-mia .c-testo { font-weight: 600; }
+.cruscotto .c-fatte summary { cursor: pointer; color: var(--inchiostro-2); font-size: 14px; font-weight: 600; padding: 8px 0 2px; border-top: 1px solid var(--riga); }
+.cruscotto .c-fatte[open] summary { padding-bottom: 6px; }
+.cruscotto .c-fatte-lista .c-cosa { grid-template-columns: minmax(0, 1fr) auto; align-items: center; padding: 8px 0; }
+.cruscotto .c-fatte-lista .c-testo { color: var(--inchiostro-2); text-decoration: line-through; text-decoration-color: var(--riga-forte); }
+.cruscotto .c-fatte-lista .c-chi-quando { grid-column: 1; color: var(--inchiostro-2); font-size: 12.5px; }
+.cruscotto .c-fatte-lista .c-btn { grid-column: 2; grid-row: 1 / span 2; }
+.cruscotto .c-filtri { display: flex; flex-wrap: wrap; gap: 8px 12px; align-items: center; min-width: 0; max-width: 100%; }
+.cruscotto .c-gruppo { display: inline-flex; background: var(--carta); border: 1px solid var(--riga-forte); border-radius: var(--r-btn); padding: 2px; gap: 2px; max-width: 100%; overflow-x: auto; scrollbar-width: none; }
+.cruscotto .c-gruppo::-webkit-scrollbar { display: none; }
+.cruscotto .c-gruppo button { appearance: none; border: 0; background: transparent; cursor: pointer; flex: none; padding: 5px 10px; border-radius: 7px; font-size: 13.5px; font-weight: 500; color: var(--inchiostro-2); display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; }
+.cruscotto .c-gruppo button:hover { color: var(--inchiostro); }
+.cruscotto .c-gruppo button[aria-pressed="true"] { background: var(--accento); color: var(--accento-su); font-weight: 600; }
+.cruscotto .c-gruppo button[aria-pressed="true"] .c-punto { box-shadow: 0 0 0 1.5px var(--accento-su); }
+.cruscotto .c-grafico { position: relative; min-height: 120px; }
+.cruscotto .c-grafico svg { width: 100%; overflow: visible; touch-action: pan-y; }
+.cruscotto .c-grafico svg:focus-visible { outline-offset: 4px; border-radius: 6px; }
+.cruscotto .c-grafico .c-griglia-l { stroke: var(--riga); stroke-width: 1; }
+.cruscotto .c-grafico .c-base { stroke: var(--riga-forte); stroke-width: 1; }
+.cruscotto .c-grafico text { fill: var(--inchiostro-2); font-size: 11.5px; font-family: var(--font); font-variant-numeric: tabular-nums; }
+.cruscotto .c-grafico text.c-fine { fill: var(--inchiostro); font-size: 12px; font-weight: 600; }
+.cruscotto .c-grafico .c-linea { fill: none; stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; }
+.cruscotto .c-grafico .c-capo { stroke: var(--carta); stroke-width: 2; }
+.cruscotto .c-grafico .c-mirino { stroke: var(--inchiostro-3); stroke-width: 1; }
+.cruscotto .c-fumetto { position: absolute; top: 4px; left: 0; z-index: 2; pointer-events: none; background: var(--carta); border: 1px solid var(--riga-forte); border-radius: 10px; box-shadow: 0 6px 20px rgba(10, 15, 29, 0.16); padding: 8px 10px; font-size: 13px; min-width: 150px; }
+.cruscotto .c-fumetto[hidden] { display: none; }
+.cruscotto .c-fumetto .c-quando { font-weight: 600; margin-bottom: 4px; }
+.cruscotto .c-fumetto .c-quando::first-letter { text-transform: uppercase; }
+.cruscotto .c-fumetto .c-riga { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 8px; align-items: center; line-height: 1.5; }
+.cruscotto .c-fumetto .c-nome { color: var(--inchiostro-2); }
+.cruscotto .c-fumetto .c-val { font-weight: 700; font-variant-numeric: tabular-nums; }
+.cruscotto .c-tabella-numeri summary { cursor: pointer; color: var(--inchiostro-2); font-size: 13px; font-weight: 600; }
+.cruscotto .c-scorri { overflow-x: auto; max-width: 100%; }
+.cruscotto .c-tabella-numeri .c-scorri { max-height: 280px; overflow-y: auto; margin-top: 8px; }
+.cruscotto table { border-collapse: collapse; width: 100%; font-size: 14px; }
+.cruscotto th, .cruscotto td { text-align: left; padding: 8px 10px; border-bottom: 1px solid var(--riga); vertical-align: top; }
+.cruscotto th { font-size: 12px; font-weight: 600; color: var(--inchiostro-2); text-transform: uppercase; letter-spacing: 0.04em; white-space: nowrap; }
+.cruscotto td.c-num, .cruscotto th.c-num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.cruscotto tr:last-child > td { border-bottom: 0; }
+.cruscotto .c-dati th, .cruscotto .c-dati td { padding: 5px 10px; font-size: 13px; }
+.cruscotto .c-dati thead th { position: sticky; top: 0; background: var(--carta); }
+.cruscotto .c-barra-quote { display: flex; gap: 2px; height: 8px; border-radius: 999px; overflow: hidden; margin-bottom: 4px; }
+.cruscotto .c-barra-quote span { background: var(--c); min-width: 2px; }
+.cruscotto .c-canali td, .cruscotto .c-canali th { padding: 7px 6px; }
+.cruscotto .c-canali td:first-child, .cruscotto .c-canali th:first-child { padding-left: 0; }
+.cruscotto .c-canali td:last-child, .cruscotto .c-canali th:last-child { padding-right: 0; }
+.cruscotto .c-canali .c-social td { font-weight: 700; padding-top: 12px; border-bottom: 0; }
+.cruscotto .c-canali .c-social .c-nome-social { display: inline-flex; align-items: center; gap: 8px; }
+.cruscotto .c-canali .c-canale td { color: var(--inchiostro); border-bottom: 0; padding-top: 3px; padding-bottom: 3px; }
+.cruscotto .c-canali .c-canale td:first-child { padding-left: 18px; }
+.cruscotto .c-canali .c-canale .c-paese { font-weight: 500; margin-right: 6px; }
+.cruscotto .c-canali .c-canale-nome td { padding: 0 0 4px 18px; border-bottom: 0; color: var(--inchiostro-2); font-size: 12.5px; overflow-wrap: anywhere; }
+.cruscotto .c-canali .c-fine-gruppo td { padding: 0 0 8px; border-bottom: 1px solid var(--riga); }
+.cruscotto .c-canali tbody:last-child .c-fine-gruppo td { border-bottom: 0; }
+.cruscotto .c-top { display: flex; flex-direction: column; }
+.cruscotto .c-top li { display: grid; grid-template-columns: 24px minmax(0, 1fr) auto; gap: 2px 12px; align-items: center; padding: 10px 0; border-top: 1px solid var(--riga); }
+.cruscotto .c-top li:first-child { border-top: 0; }
+.cruscotto .c-top .c-pos { color: var(--inchiostro-3); font-weight: 700; font-variant-numeric: tabular-nums; grid-row: 1 / span 2; align-self: start; padding-top: 1px; }
+.cruscotto .c-top .c-titolo { font-weight: 600; overflow-wrap: anywhere; }
+.cruscotto .c-top .c-viste { font-weight: 700; font-variant-numeric: tabular-nums; text-align: right; }
+.cruscotto .c-top .c-meta { grid-column: 2; color: var(--inchiostro-2); font-size: 13px; display: flex; flex-wrap: wrap; gap: 2px 10px; align-items: center; }
+.cruscotto .c-top .c-meta .c-dove { display: inline-flex; align-items: center; gap: 6px; }
+.cruscotto .c-top .c-unita { grid-column: 3; color: var(--inchiostro-2); font-size: 12px; text-align: right; }
+@media (min-width: 900px) {
+  .cruscotto .c-top { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 36px; }
+  .cruscotto .c-top li:nth-child(2) { border-top: 0; }
+}
+.cruscotto .c-kpi-soldi { margin-bottom: 16px; }
+.cruscotto .c-mov td.c-cosa-cella { min-width: 200px; }
+.cruscotto .c-mov .c-nota-riga { display: block; color: var(--inchiostro-2); font-size: 12.5px; margin-top: 2px; max-width: 60ch; }
+.cruscotto .c-mov td.c-importo { font-weight: 700; }
+.cruscotto .c-mov td.c-importo.c-entra { color: var(--bene); }
+.cruscotto .c-mov tr.c-previsto td { background: var(--fondo-2); }
+.cruscotto .c-mov tfoot td { font-weight: 600; border-bottom: 0; border-top: 1px solid var(--riga); }
+.cruscotto .c-mov tfoot tr.c-forte td { font-weight: 700; border-top: 2px solid var(--riga-forte); }
+@media (max-width: 700px) {
+  .cruscotto .c-mov thead { display: none; }
+  .cruscotto .c-mov, .cruscotto .c-mov tbody, .cruscotto .c-mov tfoot { display: block; }
+  .cruscotto .c-mov tr { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 2px 12px; padding: 10px 0; border-bottom: 1px solid var(--riga); }
+  .cruscotto .c-mov tr.c-previsto { padding-inline: 8px; background: var(--fondo-2); }
+  .cruscotto .c-mov tbody tr:last-child { border-bottom: 0; }
+  .cruscotto .c-mov td { display: block; padding: 0; border: 0; background: transparent !important; }
+  .cruscotto .c-mov td.c-cosa-cella { grid-column: 1; grid-row: 1; min-width: 0; font-weight: 600; }
+  .cruscotto .c-mov td.c-cosa-cella .c-nota-riga { font-weight: 400; }
+  .cruscotto .c-mov td.c-importo { grid-column: 2; grid-row: 1; }
+  .cruscotto .c-mov td.c-data, .cruscotto .c-mov td.c-stato, .cruscotto .c-mov td.c-chi, .cruscotto .c-mov td.c-scad { grid-column: 1 / -1; font-size: 13px; color: var(--inchiostro-2); }
+  .cruscotto .c-mov td.c-chi:empty, .cruscotto .c-mov td.c-scad:empty { display: none; }
+  .cruscotto .c-mov td[data-et]:not(:empty)::before { content: attr(data-et) ": "; }
+  .cruscotto .c-mov tfoot tr { border-bottom: 0; border-top: 1px solid var(--riga); }
+  .cruscotto .c-mov tfoot td { border: 0 !important; }
+  .cruscotto .c-mov tfoot td.c-riemp { display: none; }
+}
+.cruscotto .c-imp { display: flex; flex-direction: column; }
+.cruscotto .c-imp-riga { display: flex; align-items: center; justify-content: space-between; gap: 12px 24px; flex-wrap: wrap; padding: 14px 0; border-top: 1px solid var(--riga); }
+.cruscotto .c-imp-riga:first-child { border-top: 0; padding-top: 2px; }
+.cruscotto .c-imp-riga > div:first-child { flex: 1 1 260px; }
+.cruscotto .c-imp-riga p { color: var(--inchiostro-2); font-size: 13.5px; max-width: 62ch; margin-top: 2px; }
+.cruscotto .c-scelta { display: flex; gap: 8px; flex-wrap: wrap; }
+.cruscotto .c-scelta button { appearance: none; cursor: pointer; display: inline-flex; align-items: center; gap: 8px; border: 1px solid var(--riga-forte); background: var(--carta); border-radius: 999px; padding: 5px 14px 5px 6px; font-weight: 600; font-size: 14px; }
+.cruscotto .c-scelta button:hover { border-color: var(--accento); }
+.cruscotto .c-scelta button[aria-pressed="true"] { background: var(--accento); border-color: var(--accento); color: var(--accento-su); }
+.cruscotto .c-scelta button[aria-pressed="true"] .c-faccia { background: var(--accento-su); color: var(--accento); }
+.cruscotto .c-interruttore { appearance: none; cursor: pointer; flex: none; width: 50px; height: 30px; border-radius: 999px; padding: 3px; border: 1px solid var(--riga-forte); background: var(--fondo-2); display: flex; transition: background 0.15s; }
+.cruscotto .c-interruttore span { width: 22px; height: 22px; border-radius: 50%; background: var(--inchiostro-3); transition: transform 0.15s, background 0.15s; }
+.cruscotto .c-interruttore[aria-checked="true"] { background: var(--accento); border-color: var(--accento); }
+.cruscotto .c-interruttore[aria-checked="true"] span { transform: translateX(20px); background: var(--accento-su); }
+@media (prefers-reduced-motion: reduce) {
+  .cruscotto .c-interruttore, .cruscotto .c-interruttore span { transition: none; }
+}
+.cruscotto .c-piede { color: var(--inchiostro-3); font-size: 12.5px; }
+.cruscotto .c-finestra { border: 1px solid var(--riga-forte); border-radius: 16px; background: var(--carta); color: var(--inchiostro); padding: 20px; width: min(360px, calc(100vw - 32px)); box-shadow: 0 20px 60px rgba(10, 15, 29, 0.3); }
+.cruscotto .c-finestra::backdrop { background: rgba(10, 15, 29, 0.45); }
+.cruscotto .c-finestra[open] { display: flex; flex-direction: column; gap: 12px; }
+.cruscotto .c-finestra p { color: var(--inchiostro-2); font-size: 14px; }
+.cruscotto .c-finestra .c-btn { align-self: flex-end; }
+.cruscotto .c-imp-codice { display: flex; gap: 8px; align-items: center; }
+.cruscotto .c-imp-codice input { width: 8.5ch; box-sizing: content-box; padding: 8px 10px; font: inherit; font-size: 16px; text-align: center; font-variant-numeric: tabular-nums; letter-spacing: 0.06em; color: var(--inchiostro); background: var(--fondo-2); border: 1px solid var(--riga-forte); border-radius: var(--r-btn); }
+.cruscotto .c-imp-codice input:focus-visible { outline: 2px solid var(--accento); outline-offset: 1px; }
+.cruscotto .c-imp-riga p.c-imp-esito { color: var(--inchiostro); font-weight: 600; min-height: 0; }
+.cruscotto .c-imp-riga p.c-imp-esito:empty { display: none; }

@@ -1,4 +1,5 @@
-/* Video Wilgo: griglia dei video per stato, a tutto schermo con un tocco. Le sezioni sono in inglese; i francesi hanno la loro.
+/* Video Wilgo: griglia dei video per stato, a tutto schermo con un tocco. Le altre parti (obiettivi.js, cruscotto.js) si vedono solo
+   con l'accesso pieno. Le sezioni sono in inglese; i francesi hanno la loro.
    Un video scaricato resta nella memoria del telefono (IndexedDB) finché esiste: parte subito, anche senza rete. */
 (() => {
   'use strict';
@@ -228,15 +229,19 @@
     if (g) riga.append(bottone('gemello', v.lingua === 'en' ? 'FR ✓ Guarda' : 'Guarda in inglese', () => apri([g], 0)));
     else riga.append(nodo('span', 'manca', v.lingua === 'en' ? 'Francese: non c\'è' : 'Inglese: non c\'è'));
     sotto.append(riga, stelle(v));
+    if (pieno) sotto.append(window.Obiettivi.bottone(v));
     if (v.nota) sotto.append(nodo('p', 'nota', v.nota));
-    const fuori = v.app.filter(a => a.stato === 'uscito'), dentro = v.app.filter(a => a.stato !== 'uscito');
-    if (fuori.length) sotto.append(gruppo('Uscito su', fuori));
-    if (dentro.length) sotto.append(gruppo(v.stato === 'decidere' ? 'Andrebbe su' : 'Da pubblicare su', dentro));
+    const dove = nodo('div');
+    const doveSta = x => {
+      const fuori = x.app.filter(a => a.stato === 'uscito'), dentro = x.app.filter(a => a.stato !== 'uscito');
+      dove.replaceChildren(...[fuori.length && gruppo('Uscito su', fuori), dentro.length && gruppo(x.stato === 'decidere' ? 'Andrebbe su' : 'Da pubblicare su', dentro)].filter(Boolean));
+    };
+    doveSta(v); sotto.append(dove);
     barra.type = 'range'; barra.min = 0; barra.max = 1000; barra.value = 0; barra.setAttribute('aria-label', 'Punto del video');
     barra.oninput = () => { if (lettore.duration) lettore.currentTime = barra.value / 1000 * lettore.duration; barra.style.setProperty('--p', barra.value / 10 + '%'); };
     sotto.append(barra); q.append(s, sotto);
     s.onclick = () => { if (quadri[attivo]?.q === q && lettore.src) pausaOParti(); };
-    return { q, img, barra, v };
+    return { q, img, barra, v, doveSta };
   }
   const parti = () => lettore.play().catch(() => quadri[attivo]?.q.classList.add('in-pausa'));
   const pausaOParti = () => lettore.paused ? parti() : lettore.pause();
@@ -285,10 +290,10 @@
     feed.hidden = $('chiudi').hidden = true; document.body.classList.remove('fermo'); feed.replaceChildren(); quadri = []; colore.content = '#ffffff';
     if (daRidisegnare) { daRidisegnare = false; disegna(); }
   }
-  addEventListener('popstate', chiudi);
+  addEventListener('popstate', () => { if (!window.Obiettivi.chiudiFoglio()) chiudi(); });
   $('chiudi').onclick = () => history.back();
   addEventListener('keydown', e => {
-    if (feed.hidden) return;
+    if (feed.hidden || !$('foglio').hidden) return;
     if (e.key === 'Escape') history.back();
     if (e.key === ' ' && e.target === document.body) { e.preventDefault(); pausaOParti(); }
   });
@@ -329,14 +334,42 @@
 
   /* ---- elenco e accesso ---- */
   let tChiedi, tRiprova, mostrato = '';
-  function mostra(dentro) { $('app').hidden = !dentro; $('porta').hidden = dentro; }
+  function mostra(dentro) { $('porta').hidden = dentro; if (dentro) vai(parte); else ['app', 'obiettivi', 'cruscotto', 'basso'].forEach(k => { $(k).hidden = true; }); }
+
+  /* ---- le parti dell'app: Video per tutti; Obiettivi, Analitiche, Agenda e Soldi solo con l'accesso pieno ---- */
+  let pieno = leggi('videoteca.pieno') === '1', parte = pieno && sessionStorage.getItem('parte') || 'video';
+  function vai(p) {
+    if (!pieno) p = 'video';
+    if (p !== parte) scrollTo(0, 0);
+    parte = p; try { sessionStorage.setItem('parte', p); } catch { /* si riparte dai video */ }
+    const cruscotto = p !== 'video' && p !== 'obiettivi';
+    $('app').hidden = p !== 'video'; $('obiettivi').hidden = p !== 'obiettivi'; $('cruscotto').hidden = !cruscotto; $('basso').hidden = !pieno;
+    document.body.classList.toggle('con-basso', pieno);
+    document.querySelectorAll('#basso button').forEach(b => b.setAttribute('aria-current', b.dataset.parte === p ? 'page' : 'false'));
+    if (cruscotto) window.Cruscotto.mostra(p);
+    if (p === 'obiettivi') window.Obiettivi.disegna();
+  }
+  $('basso').onclick = e => { const b = e.target.closest('[data-parte]'); if (b) vai(b.dataset.parte); };
+  $('btn-imp').onclick = () => vai(parte === 'impostazioni' ? 'analitiche' : 'impostazioni');
+  function accessoPieno(si) {
+    const cambia = si !== pieno;
+    pieno = si; scrivi('videoteca.pieno', si ? '1' : null);
+    if (si) { window.Cruscotto.entra(); window.Obiettivi.aggiorna(); } else { window.Cruscotto.esci(); window.Obiettivi.esci(); }
+    if (cambia && $('porta').hidden) vai(parte);
+  }
+  window.App = { APP, giorno: q => giorno(q, true), nodo, bottone, disegno, segno, copertina, apri, avvisa, vai, chiama: (n, c) => chiama(n, { p_chiave: chiave, ...c }), video: () => video, gemello, voto: id => voti[id] || 0,
+    leggi, scrivi, aggiorna: () => aggiorna(), STELLA };
   function applica(l) {
     const testo = JSON.stringify(l);
     if (testo === mostrato) return;
     mostrato = testo; video = l; scrivi('videoteca.elenco', testo);
     const servono = new Set(l.flatMap(v => [v.video, v.copertina]));   // i file sostituiti si cancellano dal telefono
     for (const n of [...salvati]) if (!servono.has(n)) { salvati.delete(n); memoria('readwrite', s => s.delete(n)).catch(() => {}); }
-    if (feed.hidden) disegna(); else daRidisegnare = true;
+    if (feed.hidden) disegna(); else {
+      daRidisegnare = true;
+      quadri.forEach(x => { const n = video.find(y => y.id === x.v.id); if (n) x.doveSta(n); });
+    }
+    window.Obiettivi.disegna();
   }
   async function aggiorna() {
     clearTimeout(tRiprova);
@@ -345,13 +378,13 @@
       mostra(true); applica(l);
       if (location.hash && (!iphone || navigator.standalone)) history.replaceState(null, '', location.pathname);
       leggiVoti().catch(() => {});
-      if ($('invita').hidden) chiama('videoteca_invita', { p_chiave: chiave }).then(si => { $('invita').hidden = !si; }, () => {});
+      chiama('videoteca_invita', { p_chiave: chiave }).then(si => { $('invita').hidden = !si; accessoPieno(!!si); }, () => {});
     } catch (e) {
       if (e.status === 403 && invito) { try { if (await accetta()) return aggiorna(); } catch { /* si prova col codice */ } }
       if (e.status === 403 || e.status === 401) {            // telefono non approvato: via elenco e video, e si chiede di entrare
         if (!feed.hidden) history.back();
         ['elenco', 'voti', 'voti-da-mandare'].forEach(k => scrivi('videoteca.' + k, null)); voti = {}; daMandare = {}; mostrato = ''; video = []; salvati.clear(); memoria('readwrite', s => s.clear()).catch(() => {});
-        mostra(false); chiedi();
+        accessoPieno(false); mostra(false); chiedi();
       } else if (!video.length) {
         mostra(true); $('vuoto').hidden = false; $('vuoto').textContent = 'Non riesco a collegarmi. Riprovo tra poco.'; tRiprova = setTimeout(aggiorna, 5000);
       }

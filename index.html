@@ -14,7 +14,9 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" sizes="192x192" href="icona-192.png">
 <link rel="apple-touch-icon" href="icona-180.png">
-<link rel="stylesheet" href="stile.css?v=5">
+<link rel="stylesheet" href="stile.css?v=6">
+<link rel="stylesheet" href="cruscotto.css?v=6">
+<link rel="stylesheet" href="obiettivi.css?v=6">
 </head>
 <body>
 <main id="app" hidden>
@@ -32,6 +34,143 @@
   <p id="vuoto" class="vuoto" hidden></p>
 </main>
 
+<main id="obiettivi" class="obiettivi" hidden></main>
+
+<main id="cruscotto" class="cruscotto" hidden>
+<header class="c-testa">
+  <div>
+    <h1 id="cruscotto-titolo">Analitiche</h1>
+    <p class="c-sotto" id="aggiornata">Carico i dati…</p>
+  </div>
+  <div class="c-testa-dx">
+    <button type="button" class="c-chi-btn" id="btn-chi" aria-haspopup="dialog">Chi sei?</button>
+    <button type="button" class="c-ingranaggio" id="btn-imp" aria-label="Impostazioni" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h9M17 7h3M4 17h3M11 17h9M15 4.5v5M9 14.5v5"/></svg></button>
+  </div>
+</header>
+
+<div id="avvisi" class="c-avvisi"></div>
+
+<section id="panoramica" data-vista="analitiche" class="c-kpi" aria-label="Numeri principali"></section>
+
+<div class="c-griglia c-g-cal" data-vista="agenda" hidden>
+  <section id="calendario" class="c-scheda" aria-labelledby="t-cal">
+    <div class="c-scheda-testa">
+      <h2 id="t-cal">Calendario</h2>
+      <div class="c-cal-comandi">
+        <button type="button" class="c-btn c-piccolo" id="cal-oggi">Oggi</button>
+        <button type="button" class="c-btn c-icona" id="cal-prima" aria-label="Mese precedente">
+          <svg viewBox="0 0 20 20" aria-hidden="true"><path d="m12 5-5 5 5 5"/></svg></button>
+        <strong id="cal-mese" class="c-cal-mese" aria-live="polite"></strong>
+        <button type="button" class="c-btn c-icona" id="cal-dopo" aria-label="Mese successivo">
+          <svg viewBox="0 0 20 20" aria-hidden="true"><path d="m8 5 5 5-5 5"/></svg></button>
+      </div>
+    </div>
+    <ul class="c-legenda" id="cal-legenda" aria-label="Colori dei social"></ul>
+    <div class="c-cal" id="cal">
+      <div class="c-cal-nomi" aria-hidden="true"><span>lun</span><span>mar</span><span>mer</span><span>gio</span><span>ven</span><span>sab</span><span>dom</span></div>
+      <div class="c-cal-griglia" id="cal-griglia"></div>
+    </div>
+    <div class="c-cal-giorno" id="cal-giorno" aria-live="polite"></div>
+  </section>
+
+  <section id="cose" class="c-scheda" aria-labelledby="t-cose">
+    <div class="c-scheda-testa">
+      <h2 id="t-cose">Cose da fare</h2>
+      <span class="c-conta" id="cose-conta"></span>
+    </div>
+    <form id="cose-nuova" class="c-nuova" autocomplete="off">
+      <label class="c-nascosto" for="cosa-testo">Nuova cosa da fare</label>
+      <input id="cosa-testo" type="text" maxlength="200" placeholder="Aggiungi una cosa da fare">
+      <button type="submit" class="c-btn c-primario">Aggiungi</button>
+    </form>
+    <p class="c-nota" id="cose-nota" hidden></p>
+    <ul class="c-cose" id="cose-lista"></ul>
+    <details class="c-fatte" id="cose-fatte">
+      <summary><span id="fatte-titolo">Fatte</span></summary>
+      <ul class="c-cose c-fatte-lista" id="fatte-lista"></ul>
+    </details>
+  </section>
+</div>
+
+<section id="analitiche" data-vista="analitiche" aria-labelledby="t-ana">
+  <div class="c-sezione-testa">
+    <h2 id="t-ana">Andamento</h2>
+    <div class="c-filtri" id="filtri"></div>
+  </div>
+  <div class="c-griglia c-g-ana">
+    <div class="c-scheda" id="scheda-grafico">
+      <div class="c-scheda-testa">
+        <h3 id="grafico-titolo">Visualizzazioni al giorno</h3>
+      </div>
+      <ul class="c-legenda" id="grafico-legenda"></ul>
+      <div class="c-grafico" id="grafico"></div>
+      <details class="c-tabella-numeri" id="grafico-tabella">
+        <summary>Vedi i numeri in tabella</summary>
+        <div class="c-scorri" id="grafico-tabella-corpo"></div>
+      </details>
+    </div>
+    <div class="c-scheda" id="scheda-canali">
+      <div class="c-scheda-testa"><h3>Per social e per canale</h3></div>
+      <div id="canali"></div>
+    </div>
+    <div class="c-scheda c-larga" id="scheda-top">
+      <div class="c-scheda-testa"><h3 id="top-titolo">Video più visti</h3></div>
+      <ol class="c-top" id="top"></ol>
+    </div>
+  </div>
+</section>
+
+<section id="soldi" data-vista="soldi" hidden aria-labelledby="t-soldi">
+  <h2 id="t-soldi" class="c-nascosto">Soldi</h2>
+  <div class="c-kpi c-kpi-soldi" id="soldi-numeri"></div>
+  <div class="c-scheda">
+    <div class="c-scheda-testa"><h3>Entrate e spese</h3></div>
+    <div class="c-scorri"><table class="c-mov" id="soldi-tabella"></table></div>
+    <p class="c-nota" id="soldi-nota"></p>
+  </div>
+</section>
+
+<section id="impostazioni" data-vista="impostazioni" hidden class="c-scheda" aria-labelledby="t-imp">
+  <h2 id="t-imp" class="c-nascosto">Impostazioni</h2>
+  <div class="c-imp">
+    <div class="c-imp-riga">
+      <div>
+        <strong>Chi sei</strong>
+        <p>Serve per segnare chi sta facendo una cosa e chi l'ha finita. Vale su questo dispositivo.</p>
+      </div>
+      <div class="c-scelta" id="imp-chi" role="group" aria-label="Chi sei"></div>
+    </div>
+    <div class="c-imp-riga">
+      <div>
+        <strong id="lab-entra">Fai entrare un dispositivo</strong>
+        <p>Un telefono o un computer nuovo, aprendo questa pagina, mostra un codice di 6 cifre. Scrivilo qui per farlo entrare. Fallo solo per i soci.</p>
+        <p class="c-imp-esito" id="entra-esito" role="status"></p>
+      </div>
+      <form class="c-imp-codice" id="entra-form">
+        <input type="text" id="entra-codice" inputmode="numeric" autocomplete="off" maxlength="7" placeholder="000 000" aria-labelledby="lab-entra">
+        <button type="submit" class="c-btn c-primario" id="entra-btn">Fai entrare</button>
+      </form>
+    </div>
+  </div>
+</section>
+
+<footer class="c-piede" id="piede"></footer>
+  <dialog id="chi-sei" class="c-finestra" aria-labelledby="chi-titolo">
+  <h2 id="chi-titolo">Chi sei?</h2>
+  <p>Così gli altri vedono chi sta facendo cosa.</p>
+  <div class="c-scelta" id="chi-scelte"></div>
+  <button type="button" class="c-btn" id="chi-chiudi">Annulla</button>
+</dialog>
+</main>
+
+<nav id="basso" class="basso" aria-label="Parti dell'app" hidden>
+  <button type="button" data-parte="video"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="3.5" width="17" height="17" rx="4.5"/><path d="M10 8.8v6.4l5.4-3.2z"/></svg>Video</button>
+  <button type="button" data-parte="obiettivi"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="4.4"/><circle cx="12" cy="12" r=".9"/></svg>Obiettivi</button>
+  <button type="button" data-parte="analitiche"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h16M7 16.5V12M12 16.5V5.5M17 16.5V9"/></svg>Analitiche</button>
+  <button type="button" data-parte="agenda"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15.5" rx="3"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg>Agenda</button>
+  <button type="button" data-parte="soldi"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M15.3 8.8a4 4 0 1 0 0 6.4M7.6 11h5.6M7.6 13h5.6"/></svg>Soldi</button>
+</nav>
+
 <div id="feed" class="feed" hidden></div>
 <button id="chiudi" class="chiudi" type="button" aria-label="Torna ai video" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 4 7 12l8 8"/></svg></button>
 
@@ -42,9 +181,12 @@
   <p id="codice" class="codice" aria-live="polite">…</p>
   <p id="porta-errore" role="alert"></p>
 </section>
+<div id="foglio" class="foglio" hidden><button type="button" class="foglio-fuori" aria-label="Chiudi"></button><section class="foglio-corpo" role="dialog" aria-modal="true" aria-labelledby="foglio-titolo"></section></div>
 <p id="avviso" class="avviso" role="status" hidden></p>
-<script src="config.js?v=5"></script>
-<script src="icone.js?v=5"></script>
-<script src="app.js?v=5"></script>
+<script src="config.js?v=6"></script>
+<script src="icone.js?v=6"></script>
+<script src="cruscotto.js?v=6"></script>
+<script src="obiettivi.js?v=6"></script>
+<script src="app.js?v=6"></script>
 </body>
 </html>
