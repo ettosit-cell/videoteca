@@ -167,15 +167,10 @@
 .c-larga .c-loghi { gap: 8px; }
 .c-dett { color: var(--inchiostro-2); font-size: 13px; line-height: 1.3; }
 @media (max-width: 359px) { .c-valore { font-size: 22px; } }
-@media (min-width: 900px) {
-  #panoramica.c-kpi { grid-template-columns: 1.5fr repeat(4, minmax(0, 1fr)); }
-  #panoramica .c-larga { grid-column: auto; }
-  #soldi-numeri.c-kpi { grid-template-columns: repeat(4, minmax(0, 1fr)); }
-}
 .cruscotto .c-scheda { border-radius: 16px; }
 .c-gruppo .c-logo { width: 18px; height: 18px; }
 .c-g-ana > * { min-width: 0; }
-@media (min-width: 1024px) { .cruscotto .c-g-ana { grid-template-columns: repeat(2, minmax(0, 1fr)); } #scheda-grafico { grid-column: 1 / -1; } }
+@media (min-width: 900px) { .cruscotto .c-g-ana { grid-template-columns: repeat(2, minmax(0, 1fr)); } #scheda-grafico { grid-column: 1 / -1; } }
 
 /* ---- schede a tendina: chiuse finché non si toccano ---- */
 .cruscotto .c-tendina { display: block; padding: 0; }

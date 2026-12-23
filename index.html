@@ -14,9 +14,10 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" sizes="192x192" href="icona-192.png">
 <link rel="apple-touch-icon" href="icona-180.png">
-<link rel="stylesheet" href="stile.css?v=11">
-<link rel="stylesheet" href="cruscotto.css?v=11">
-<link rel="stylesheet" href="obiettivi.css?v=11">
+<link rel="stylesheet" href="stile.css?v=12">
+<link rel="stylesheet" href="cruscotto.css?v=12">
+<link rel="stylesheet" href="obiettivi.css?v=12">
+<link rel="stylesheet" href="largo.css?v=12">
 </head>
 <body>
 <main id="app" hidden>
@@ -152,6 +153,7 @@
 </main>
 
 <nav id="basso" class="basso" aria-label="Parti dell'app" hidden>
+  <div class="marca"><img src="icona-192.png" alt="" width="44" height="44"><span>Wilgo</span></div>
   <button type="button" data-parte="video"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="3.5" width="17" height="17" rx="4.5"/><path d="M10 8.8v6.4l5.4-3.2z"/></svg>Video</button>
   <button type="button" data-parte="obiettivi"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="4.4"/><circle cx="12" cy="12" r=".9"/></svg>Obiettivi</button>
   <button type="button" data-parte="analitiche"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h16M7 16.5V12M12 16.5V5.5M17 16.5V9"/></svg>Analitiche</button>
@@ -162,19 +164,22 @@
 <div id="feed" class="feed" hidden></div>
 <button id="chiudi" class="chiudi" type="button" aria-label="Torna ai video" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 4 7 12l8 8"/></svg></button>
 
+<button id="prima" class="salta" type="button" aria-label="Video precedente" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 15l7-7 7 7"/></svg></button>
+<button id="dopo" class="salta" type="button" aria-label="Video successivo" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 9l7 7 7-7"/></svg></button>
+
 <section id="porta" class="porta" hidden>
   <img src="icona-192.png" alt="" width="72" height="72">
   <h2>Un attimo…</h2>
-  <p id="porta-testo">Questo telefono va riconosciuto una volta sola, poi si apre sempre da solo. Il codice è</p>
+  <p id="porta-testo">Questo dispositivo va riconosciuto una volta sola, poi si apre sempre da solo. Il codice è</p>
   <p id="codice" class="codice" aria-live="polite">…</p>
   <p id="porta-errore" role="alert"></p>
 </section>
 <div id="foglio" class="foglio" hidden><button type="button" class="foglio-fuori" aria-label="Chiudi"></button><section class="foglio-corpo" role="dialog" aria-modal="true" aria-labelledby="foglio-titolo"></section></div>
 <p id="avviso" class="avviso" role="status" hidden></p>
-<script src="config.js?v=11"></script>
-<script src="icone.js?v=11"></script>
-<script src="cruscotto.js?v=11"></script>
-<script src="obiettivi.js?v=11"></script>
-<script src="app.js?v=11"></script>
+<script src="config.js?v=12"></script>
+<script src="icone.js?v=12"></script>
+<script src="cruscotto.js?v=12"></script>
+<script src="obiettivi.js?v=12"></script>
+<script src="app.js?v=12"></script>
 </body>
 </html>

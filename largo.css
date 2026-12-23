@@ -1,0 +1,132 @@
+/* Tablet e computer (Etto, 23/12). Sotto i 700 px di larghezza non vale niente di quello che c'è qui: il telefono resta com'era.
+   700-1099: barra stretta a sinistra. Da 1100: barra larga coi nomi accanto. Il video a tutto schermo ha i dati di fianco, non sopra. */
+.basso .marca, .salta { display: none; }
+
+@media (min-width: 700px) {
+  :root { --lato: 88px; --barra-giu: var(--giu); }
+  .con-basso { padding-left: var(--lato); }
+
+  /* ---- barra a sinistra ---- */
+  .basso { inset: 0 auto 0 0; width: var(--lato); height: auto; padding: calc(14px + var(--su)) 8px 14px; display: flex; flex-direction: column; gap: 6px; border-top: 0; border-right: 1px solid var(--linea); }
+  .basso .marca { display: flex; align-items: center; justify-content: center; gap: 12px; margin-bottom: 14px; font-size: 18px; font-weight: 800; }
+  .basso .marca img { width: 44px; height: 44px; border-radius: 50%; }
+  .basso .marca span { display: none; }
+  .basso button { min-height: 62px; border-radius: 14px; font-size: 12px; }
+  .basso button[aria-current="page"] { background: #eef1f5; }
+
+  /* ---- video: più colonne ---- */
+  .testa .riga { height: 68px; padding: 0 24px; }
+  .con-basso .testa .riga > img { display: none; }
+  .riga h1 { font-size: 22px; }
+  .sezioni { grid-template-columns: repeat(3, auto); justify-content: start; gap: 28px; padding: 0 24px; }
+  .sezioni button { display: flex; align-items: baseline; gap: 7px; padding: 8px 0 10px; font-size: 15px; }
+  .griglia { grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 10px; max-width: none; padding: 16px 24px 32px; }
+  .con-basso .griglia { padding-bottom: 32px; }
+  .tessera { border-radius: 12px; }
+  .installa { padding: 10px 24px; }
+
+  /* ---- video aperto: a sinistra il video, a destra i suoi dati ---- */
+  .feed { --dati: clamp(290px, 38vw, 400px); --alto: 100dvh; --largo-video: min(calc(var(--alto) * 9 / 16), calc(100vw - var(--dati))); }
+  .schermo { inset: 0 var(--dati) 0 0; margin: auto; width: var(--largo-video); height: auto; max-width: none; }
+  .sotto { inset: 0 0 0 auto; width: var(--dati); padding: calc(28px + var(--su)) 28px 28px; display: flex; flex-direction: column; justify-content: safe center; gap: 12px; overflow-y: auto; background: #15191e; pointer-events: auto; }
+  .sotto > * { flex: none; }
+  .titolo { flex-direction: column; align-items: flex-start; }
+  .titolo h2 { flex: none; font-size: 26px; line-height: 1.2; white-space: normal; }
+  .gemello { min-height: 34px; padding: 0 14px; border-radius: 17px; font-size: 13px; }
+  .stelle button { width: 46px; height: 42px; }
+  .stelle svg { width: 32px; height: 32px; }
+  .altri-voti { flex-direction: column; gap: 6px; font-size: 15px; }
+  .altri-voti b { min-width: 68px; }
+  .altri-voti svg { width: 18px; height: 18px; }
+  .sotto .programma { min-height: 50px; font-size: 16px; }
+  .sotto .nota { font-size: 15px; }
+  .dove { gap: 4px 12px; margin-top: 8px; font-size: 14px; }
+  .dove > span:first-child { flex-basis: 100%; }
+  .barra { position: absolute; bottom: 10px; right: calc(var(--dati) + (100vw - var(--dati) - var(--largo-video)) / 2 + 12px); width: calc(var(--largo-video) - 24px); margin: 0; }
+  .salta { position: fixed; z-index: 6; right: calc(clamp(290px, 38vw, 400px) + 16px); width: 48px; height: 48px; border-radius: 50%; background: rgba(255, 255, 255, .16); display: grid; place-items: center; }
+  .salta svg { width: 24px; height: 24px; fill: none; stroke: #fff; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
+  .salta:disabled { opacity: .3; cursor: default; }
+  #prima { top: calc(50% - 56px); }
+  #dopo { top: calc(50% + 8px); }
+  .con-basso.fermo { padding-left: 0; }
+
+  /* ---- foglio: una finestra al centro ---- */
+  .foglio { align-items: center; padding: 24px; }
+  .foglio-corpo { max-width: 460px; max-height: 100%; border-radius: 20px; padding: 0 24px 24px; }
+  .foglio-corpo:has(.pr-corpo), .foglio-corpo:has(.sc-griglia) { max-width: 820px; }
+  .foglio-testa { margin: 0 -24px; padding: 18px 14px 10px 24px; }
+  .foglio-testa h2 { font-size: 21px; }
+  .pr-corpo { display: grid; grid-template-columns: 1fr 1fr; gap: 0 36px; }
+  .pr-corpo > .ob-giorni, .pr-corpo > .pr-nota { grid-column: 1 / -1; }
+  .pr-piede { bottom: -24px; margin: 8px -24px -24px; padding: 12px 24px 24px; }
+  .sc-griglia { grid-template-columns: repeat(auto-fill, minmax(128px, 1fr)); gap: 16px 12px; }
+  .con-basso .avviso { left: calc(50% + var(--lato) / 2); bottom: 24px; }
+  .con-basso.fermo .avviso { left: 50%; top: 20px; }
+
+  /* ---- obiettivi: ogni social è una scheda ---- */
+  .obiettivi { max-width: 1240px; padding: 0 24px 40px; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; align-items: start; }
+  .obiettivi > * { grid-column: 1 / -1; }
+  .ob-testa { margin: 0 -24px -16px; padding: calc(18px + var(--su)) 24px 12px; display: flex; align-items: center; justify-content: space-between; gap: 20px; }
+  .ob-testa h1 { font-size: 26px; }
+  .ob-giorni { margin-top: 0; }
+  .ob-cifra b { font-size: 64px; }
+  .ob-barra { height: 18px; }
+  .ob-avviso { margin-top: 0; }
+  .obiettivi > .ob-social { grid-column: auto; margin-top: 0; padding: 16px 18px 18px; border: 1px solid var(--linea); border-radius: 16px; }
+  .obiettivi > .ob-social:has(.impilati) { grid-column: 1 / -1; }
+  .ob-paesi.impilati { grid-template-columns: 1fr 1fr; }
+  .ob-fila { grid-template-columns: repeat(var(--n), minmax(0, 96px)); }
+
+  /* ---- analitiche, task, cassa ---- */
+  .cruscotto { padding: 0 24px 40px; gap: 16px; }
+  .cruscotto > .c-testa { margin: 0 -24px; padding: calc(18px + var(--su)) 24px 10px; }
+  .cruscotto > .c-testa h1 { font-size: 26px; }
+  #panoramica.c-kpi, #soldi-numeri.c-kpi { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  #panoramica .c-larga { grid-column: 1 / -1; }
+  .c-etichetta { min-height: 2.5em; }
+  .c-larga .c-etichetta { min-height: 0; }
+  .cruscotto .c-task, .cruscotto .c-cassa { max-width: 820px; }
+  .c-task .c-cosa { grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; }
+  .c-task .c-cosa .c-sotto-riga { grid-column: 3; }
+  .c-task .c-fatte-lista .c-cosa { grid-template-columns: minmax(0, 1fr) auto; }
+}
+
+@media (min-width: 1100px) {
+  :root { --lato: 232px; }
+  .basso { padding: 22px 14px; }
+  .basso .marca { justify-content: flex-start; padding: 0 10px; margin-bottom: 20px; }
+  .basso .marca img { width: 40px; height: 40px; }
+  .basso .marca span { display: inline; }
+  .basso button { flex-direction: row; justify-content: flex-start; gap: 14px; min-height: 50px; padding: 0 14px; font-size: 16px; }
+  .testa .riga, .sezioni { padding-inline: 32px; }
+  .griglia { grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 14px; padding-inline: 32px; }
+  .obiettivi { padding-inline: 32px; }
+  .ob-testa { margin-inline: -32px; padding-inline: 32px; }
+  .cruscotto { padding-inline: 32px; }
+  .cruscotto > .c-testa { margin-inline: -32px; padding-inline: 32px; }
+  #panoramica.c-kpi { grid-template-columns: 1.5fr repeat(4, minmax(0, 1fr)); }
+  #panoramica .c-larga { grid-column: auto; }
+
+  /* cassa e task su due colonne */
+  .cruscotto .c-cassa { max-width: none; margin: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; align-items: start; }
+  .c-cassa #soldi-numeri.c-kpi { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .c-cassa #soldi-numeri .c-etichetta { min-height: 0; }
+  .cruscotto .c-task { max-width: 1240px; margin: 0; display: grid; grid-template-columns: minmax(0, 1.6fr) minmax(320px, 1fr); gap: 14px 36px; align-items: start; }
+  .c-task > :not(.c-tendina) { grid-column: 1; }
+  .c-task > .c-tendina { grid-column: 2; grid-row: 1 / span 6; }
+}
+
+/* le liste guardate col mouse rispondono al passaggio */
+@media (hover: hover) and (min-width: 700px) {
+  .tessera > img { transition: opacity .2s, transform .25s; }
+  .tessera:hover > img { transform: scale(1.03); }
+  .basso button:hover, .ob-giorni button:not([aria-pressed="true"]):hover, .pr-ora:not([aria-pressed="true"]):hover, .po-altro:hover, .chi-sei button:hover { background: #e4e8ed; }
+  .ob-carta:not(:disabled):hover { outline: 2.5px solid #9aa5b3; outline-offset: -2.5px; }
+  .ob-carta.libero:not(:disabled):hover { outline: 0; border-color: var(--accento); color: var(--accento); }
+  .salta:not(:disabled):hover, .chiudi:hover { background: rgba(255, 255, 255, .3); }
+  .sotto .programma:hover { background: #e4e8ed; }
+  .c-tendina summary:hover { background: #f6f7f9; }
+}
+@media (prefers-reduced-motion: reduce) { .tessera:hover > img { transform: none; } }
+/* col dito si scorre: le frecce servono solo a chi ha il mouse */
+@media (hover: none) { .salta { display: none; } }

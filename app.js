@@ -60,7 +60,7 @@
       if (byte && n !== byte) throw new Error('scaricato a metà');
       const b = new Blob(pezzi, { type: nome.endsWith('mp4') ? 'video/mp4' : 'image/jpeg' });
       try { await memoria('readwrite', s => s.put(b, nome)); salvati.add(nome); }
-      catch { avvisa('La memoria del telefono è piena: questo video non resta salvato.'); }
+      catch { avvisa('La memoria è piena: questo video non resta salvato.'); }
       return b;
     })().finally(() => { inCorso.delete(nome); segna(nome); pillola(); });
     segna(nome);
@@ -279,6 +279,7 @@
     const mio = ++turno;
     quadri[attivo]?.q.classList.remove('in-pausa');
     attivo = i;
+    $('prima').disabled = i === 0; $('dopo').disabled = i === quadri.length - 1;
     lettore.pause(); lettore.removeAttribute('src');
     [i - 1, i, i + 1].forEach(k => quadri[k] && !quadri[k].img.src && copertina(quadri[k].img, quadri[k].v));
     x.img.after(lettore); segna(x.v.video);
@@ -291,7 +292,7 @@
       const dopo = quadri[i + 1]?.v;                       // il prossimo scende mentre guardi questo
       if (dopo && !salvati.has(dopo.video)) scarica(dopo.video, dopo.byte).catch(() => {});
     } catch {
-      if (mio === turno) avvisa(navigator.onLine ? 'Non riesco a scaricare questo video. Riprova tra poco.' : 'Questo video non è ancora sul telefono: la prima volta serve internet.');
+      if (mio === turno) avvisa(navigator.onLine ? 'Non riesco a scaricare questo video. Riprova tra poco.' : 'Questo video non è ancora salvato qui: la prima volta serve internet.');
     }
   }
   lettore.onpause = () => { if (lettore.getAttribute('src') && !document.hidden) quadri[attivo]?.q.classList.add('in-pausa'); };
@@ -305,7 +306,7 @@
     guarda?.disconnect();
     if (feed.hidden) history.pushState({ aperto: true }, '');   // così il tasto indietro del telefono torna alla griglia
     turno++; attivo = -1; quadri = l.map(quadro); feed.replaceChildren(...quadri.map(x => x.q));
-    feed.hidden = $('chiudi').hidden = false; document.body.classList.add('fermo'); colore.content = '#000000';
+    feed.hidden = $('chiudi').hidden = false; $('prima').hidden = $('dopo').hidden = l.length < 2; document.body.classList.add('fermo'); colore.content = '#000000';
     feed.scrollTop = quadri[i].q.offsetTop;
     attiva(i);
     guarda = new IntersectionObserver(e => e.forEach(x => { if (x.isIntersecting) attiva(quadri.findIndex(k => k.q === x.target)); }), { root: feed, threshold: .6 });
@@ -315,7 +316,7 @@
     if (feed.hidden) return;
     turno++; attivo = -1; guarda?.disconnect(); lettore.pause(); lettore.removeAttribute('src'); lettore.load();
     if (indirizzo) { URL.revokeObjectURL(indirizzo); indirizzo = null; }
-    feed.hidden = $('chiudi').hidden = true; document.body.classList.remove('fermo'); feed.replaceChildren(); quadri = []; colore.content = '#ffffff';
+    feed.hidden = $('chiudi').hidden = $('prima').hidden = $('dopo').hidden = true; document.body.classList.remove('fermo'); feed.replaceChildren(); quadri = []; colore.content = '#ffffff';
     if (daRidisegnare) { daRidisegnare = false; disegna(); }
   }
   addEventListener('popstate', () => { if (!window.Obiettivi.chiudiFoglio()) chiudi(); });
@@ -324,7 +325,18 @@
     if (feed.hidden || !$('foglio').hidden) return;
     if (e.key === 'Escape') history.back();
     if (e.key === ' ' && e.target === document.body) { e.preventDefault(); pausaOParti(); }
+    if (e.target.type === 'range') return;                 // la barra del video usa le frecce per conto suo
+    if (e.key === 'ArrowDown' || e.key === 'ArrowUp') { e.preventDefault(); salta(e.key === 'ArrowDown' ? 1 : -1); }
+    if ((e.key === 'ArrowRight' || e.key === 'ArrowLeft') && lettore.duration) lettore.currentTime += e.key === 'ArrowRight' ? 5 : -5;
   });
+  // Col mouse e con la tastiera: al video dopo o a quello prima.
+  function salta(n) { const x = quadri[attivo + n]; if (x) feed.scrollTo({ top: x.q.offsetTop, behavior: 'smooth' }); }
+  $('prima').onclick = () => salta(-1);
+  $('dopo').onclick = () => salta(1);
+  // Il video resta in riga anche quando si gira il tablet o si allarga la finestra.
+  addEventListener('resize', () => { const x = quadri[attivo]; if (x && !feed.hidden) feed.scrollTop = x.q.offsetTop; });
+  // Sul telefono l'app installata resta in verticale, come prima; tablet e computer girano come vogliono.
+  if (Math.min(screen.width, screen.height) < 600) screen.orientation?.lock?.('portrait').catch(() => {});
 
   /* ---- inviti: un link che fa entrare senza codice, solo ai video ---- */
   const casuale = n => btoa(String.fromCharCode(...crypto.getRandomValues(new Uint8Array(n)))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');

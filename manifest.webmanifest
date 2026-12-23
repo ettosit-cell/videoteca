@@ -6,7 +6,7 @@
   "start_url": "/videoteca/",
   "scope": "/videoteca/",
   "display": "standalone",
-  "orientation": "portrait",
+  "orientation": "any",
   "background_color": "#ffffff",
   "theme_color": "#ffffff",
   "icons": [
