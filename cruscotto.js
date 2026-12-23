@@ -249,6 +249,11 @@
   // Segni a tratto, come le icone di Instagram: spunta verde semplice e orologio nero.
   function spunta() { return sv('svg', { class: 'segno-tratto verde', viewBox: '0 0 24 24', 'aria-hidden': 'true' }, sv('path', { d: 'M4.5 12.8l5 5L19.8 7' })); }
   function orologio() { return sv('svg', { class: 'segno-tratto', viewBox: '0 0 24 24', 'aria-hidden': 'true' }, sv('circle', { cx: 12, cy: 12, r: 9 }), sv('path', { d: 'M12 6.8V12l3.4 2.1' })); }
+  function sacchetto() {
+    return sv('svg', { class: 'segno-tratto', viewBox: '0 0 24 24', 'aria-hidden': 'true' },
+      sv('path', { d: 'M8.6 2.8h6.8l-1.9 3.6h-3zM10.5 6.4C6.6 8.7 3.6 12.6 3.6 16.4c0 3 2 4.8 5 4.8h6.8c3 0 5-1.8 5-4.8 0-3.8-3-7.7-6.9-10' }),
+      sv('path', { class: 'fine', d: 'M14.6 11.9a3 3 0 1 0 0 4.6M8.6 13.4h4M8.6 15h4' }));
+  }
   function faccina(e) { return el('span', { class: 'faccina', 'aria-hidden': 'true', text: e }); }
   var BANDIERE = { FR: '🇫🇷', US: '🇺🇸' };
   function paeseCon(p) { return [faccina(BANDIERE[p] || '🌍'), PAESI[p] || p]; }
@@ -266,7 +271,7 @@
     $('panoramica').replaceChildren(
       tessera({ nome: 'Visualizzazioni totali', valore: m.senzaNumeri ? '–' : grande(m.totale), larga: true, sotto: loghi(['instagram', 'tiktok', 'youtube', 'snapchat', 'facebook']) }),
       tessera({ nome: 'Visualizzazioni che contano', valore: m.senzaNumeri ? '–' : grande(m.totContano), sotto: loghi(m.contano.slice().sort()) }),
-      tessera({ nome: 'Guadagno maturato', valore: m.senzaNumeri ? '–' : fEuro.format(m.maturato), segno: faccina('💰') }),
+      tessera({ nome: 'Guadagno maturato', valore: m.senzaNumeri ? '–' : fEuro.format(m.maturato), segno: sacchetto() }),
       tessera({ nome: 'Video pubblicati', valore: fNum.format(m.pubblicati.length), segno: spunta() }),
       tessera({ nome: 'Video in programma', valore: fNum.format(m.inProgramma.length), segno: orologio() })
     );

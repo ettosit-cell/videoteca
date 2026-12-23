@@ -150,6 +150,7 @@
 .c-logo.c-snapchat { background: #fffc00; color: #000; }
 .c-logo.c-facebook { background: #1877f2; }
 .c-segno-tratto { flex: none; width: 32px; height: 32px; fill: none; stroke: var(--inchiostro); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.c-segno-tratto .c-fine { stroke-width: 1.5; }
 .c-segno-tratto.c-verde { stroke: #15803d; stroke-width: 3; }
 .c-loghi { display: flex; gap: 6px; margin-top: 4px; }
 
