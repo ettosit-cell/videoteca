@@ -78,10 +78,11 @@
   let tAvviso;
   function avvisa(t) { $('avviso').textContent = t; $('avviso').hidden = false; clearTimeout(tAvviso); tAvviso = setTimeout(() => { $('avviso').hidden = true; }, 4500); }
 
-  /* ---- voti: da 1 a 5 stelle, salvati qui e nel database; senza rete partono dopo ---- */
+  /* ---- voti: da 1 a 5 stelle, salvati qui e nel database; senza rete partono dopo. Ognuno vede anche quelli degli altri due ---- */
+  const PERSONE = { etto: 'Etto', matteo: 'Matteo', squatto: 'Squatto' };
   const STELLA = 'M12 2.6l2.9 5.9 6.5.95-4.7 4.6 1.1 6.45L12 17.45 6.2 20.5l1.1-6.45-4.7-4.6 6.5-.95z';
   const daJson = k => { try { const o = JSON.parse(leggi(k)); return o && typeof o === 'object' ? o : {}; } catch { return {}; } };
-  let voti = daJson('videoteca.voti'), daMandare = daJson('videoteca.voti-da-mandare');
+  let voti = daJson('videoteca.voti'), daMandare = daJson('videoteca.voti-da-mandare'), altri = daJson('videoteca.voti-altri'), io = leggi('wilgo.chi');
   function vota(id, n) {
     if (n) voti[id] = n; else delete voti[id];
     daMandare[id] = n;
@@ -104,11 +105,38 @@
   }
   async function leggiVoti() {
     await mandaVoti();
-    const v = { ...await chiama('videoteca_voti', { p_chiave: chiave }) };
+    const g = await chiama('videoteca_giudizi', { p_chiave: chiave }), v = { ...g.miei };
+    altri = g.altri || {}; scrivi('videoteca.voti-altri', JSON.stringify(altri));
+    if (g.io) { io = g.io; scrivi('wilgo.chi', io); window.Cruscotto.chi(io); } else chiediChi();
+    quadri.forEach(x => x.giudizi());
     for (const [id, n] of Object.entries(daMandare)) if (n) v[id] = n; else delete v[id];
     if (JSON.stringify(v) === JSON.stringify(voti)) return;
     voti = v; scrivi('videoteca.voti', JSON.stringify(voti));
     if (feed.hidden) disegna(); else daRidisegnare = true;
+  }
+  async function sono(chi) {
+    io = chi; scrivi('wilgo.chi', chi);
+    try { await chiama('videoteca_sono', { p_chiave: chiave, p_persona: chi }); await leggiVoti(); } catch { scrivi('videoteca.chi-chiesto', null); }
+  }
+  // La prima volta su un telefono nuovo: senza sapere chi sei, gli altri non vedrebbero i tuoi voti col tuo nome.
+  function chiediChi() {
+    if (!feed.hidden || !$('foglio').hidden || Date.now() - leggi('videoteca.chi-chiesto') < 86400000) return;   // se lo chiudi, richiede domani
+    scrivi('videoteca.chi-chiesto', Date.now());
+    const d = nodo('div', 'chi-sei');
+    d.append(...Object.entries(PERSONE).map(([id, nome]) => bottone('', nome, () => { window.Obiettivi.chiudi(); window.Cruscotto.chi(id); sono(id); })));
+    window.Obiettivi.foglio('Chi sei?', nodo('p', 'pr-nota', 'Così gli altri vedono i tuoi voti col tuo nome, e tu i loro.'), d);
+  }
+  // Sotto le tue stelle, i voti degli altri due.
+  function altriVoti(v) {
+    const r = nodo('div', 'altri-voti'), riempi = () => r.replaceChildren(...Object.keys(PERSONE).filter(p => p !== io).map(p => {
+      const s = nodo('span'), n = (altri[p] || {})[v.id];
+      s.append(nodo('b', '', PERSONE[p]));
+      if (n) { const w = nodo('i'); for (let k = 1; k <= 5; k++) { const d = disegno(STELLA); if (k <= n) d.setAttribute('class', 'piena'); w.append(d); } s.append(w); s.setAttribute('aria-label', `${PERSONE[p]}: ${n} su 5`); }
+      else s.append(nodo('em', '', 'non ha votato'));
+      return s;
+    }));
+    riempi();
+    return [r, riempi];
   }
   function stelle(v) {
     const r = nodo('div', 'stelle');
@@ -227,7 +255,8 @@
     riga.append(nodo('h2', '', v.titolo));
     if (g) riga.append(bottone('gemello', v.lingua === 'en' ? 'FR ✓ Guarda' : 'Guarda in inglese', () => apri([g], 0)));
     else riga.append(nodo('span', 'manca', v.lingua === 'en' ? 'Francese: non c\'è' : 'Inglese: non c\'è'));
-    sotto.append(riga, stelle(v));
+    const [suoi, giudizi] = altriVoti(v);
+    sotto.append(riga, stelle(v), suoi);
     if (pieno) sotto.append(window.Obiettivi.bottone(v));
     if (v.nota) sotto.append(nodo('p', 'nota', v.nota));
     const dove = nodo('div');
@@ -240,7 +269,7 @@
     barra.oninput = () => { if (lettore.duration) lettore.currentTime = barra.value / 1000 * lettore.duration; barra.style.setProperty('--p', barra.value / 10 + '%'); };
     sotto.append(barra); q.append(s, sotto);
     s.onclick = () => { if (quadri[attivo]?.q === q && lettore.src) pausaOParti(); };
-    return { q, img, barra, v, doveSta };
+    return { q, img, barra, v, doveSta, giudizi };
   }
   const parti = () => lettore.play().catch(() => quadri[attivo]?.q.classList.add('in-pausa'));
   const pausaOParti = () => lettore.paused ? parti() : lettore.pause();
@@ -356,7 +385,7 @@
     if (si) { window.Cruscotto.entra(); window.Obiettivi.aggiorna(); } else { window.Cruscotto.esci(); window.Obiettivi.esci(); }
     if (cambia && $('porta').hidden) vai(parte);
   }
-  window.App = { APP, giorno: q => giorno(q, true), nodo, bottone, disegno, segno, copertina, apri, avvisa, vai, chiama: (n, c) => chiama(n, { p_chiave: chiave, ...c }), video: () => video, gemello, voto: id => voti[id] || 0,
+  window.App = { sono, APP, giorno: q => giorno(q, true), nodo, bottone, disegno, segno, copertina, apri, avvisa, vai, chiama: (n, c) => chiama(n, { p_chiave: chiave, ...c }), video: () => video, gemello, voto: id => voti[id] || 0,
     leggi, scrivi, aggiorna: () => aggiorna(), STELLA };
   function applica(l) {
     const testo = JSON.stringify(l);
@@ -382,7 +411,7 @@
       if (e.status === 403 && invito) { try { if (await accetta()) return aggiorna(); } catch { /* si prova col codice */ } }
       if (e.status === 403 || e.status === 401) {            // telefono non approvato: via elenco e video, e si chiede di entrare
         if (!feed.hidden) history.back();
-        ['elenco', 'voti', 'voti-da-mandare'].forEach(k => scrivi('videoteca.' + k, null)); voti = {}; daMandare = {}; mostrato = ''; video = []; salvati.clear(); memoria('readwrite', s => s.clear()).catch(() => {});
+        ['elenco', 'voti', 'voti-da-mandare', 'voti-altri'].forEach(k => scrivi('videoteca.' + k, null)); voti = {}; daMandare = {}; altri = {}; mostrato = ''; video = []; salvati.clear(); memoria('readwrite', s => s.clear()).catch(() => {});
         accessoPieno(false); mostra(false); chiedi();
       } else if (!video.length) {
         mostra(true); $('vuoto').hidden = false; $('vuoto').textContent = 'Non riesco a collegarmi. Riprovo tra poco.'; tRiprova = setTimeout(aggiorna, 5000);

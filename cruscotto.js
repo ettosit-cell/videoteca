@@ -667,7 +667,7 @@
     $('piede').textContent = 'Gli orari sono in ora italiana. Le visualizzazioni si aggiornano ogni ora, quelle di TikTok una volta al giorno.';
   }
   function impostaChi(id) {
-    chi = id; scrivi('wilgo.chi', id);
+    chi = id; scrivi('wilgo.chi', id); window.App.sono(id);
     var poi = dopoChi; dopoChi = null;
     var f = $('chi-sei'); if (f.open) f.close();
     render();
@@ -822,7 +822,7 @@
     $('btn-imp').setAttribute('aria-pressed', vista === 'impostazioni' ? 'true' : 'false');
     render();
   }
-  window.Cruscotto = { entra: entra, mostra: mostra, esci: chiudi };
+  window.Cruscotto = { entra: entra, mostra: mostra, esci: chiudi, chi: function (id) { if (chi !== id) { chi = id; render(); } } };
 
   avvia();
 })();

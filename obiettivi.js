@@ -219,5 +219,5 @@
     foglio(`${luogo(p)}, ${quando(p)}`, l.length ? griglia : nodo('p', 'pr-nota', 'Tutti i video in questa lingua sono già usciti o programmati qui.'), l.length ? piede : null);
   }
 
-  window.Obiettivi = { aggiorna, disegna, esci, bottone: bottoneVideo, chiudiFoglio };
+  window.Obiettivi = { aggiorna, disegna, esci, bottone: bottoneVideo, chiudiFoglio, foglio, chiudi: chiudiDaTasto };
 })();

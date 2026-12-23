@@ -112,3 +112,14 @@
 .con-basso.fermo .avviso { top: calc(62px + var(--su)); bottom: auto; }
 /* sul telefono si vedono 9 video interi come prima, anche con la barra in basso: le tessere si accorciano di un soffio */
 @media (max-width: 600px) { .con-basso .griglia .tessera { aspect-ratio: auto; height: clamp(53.3vw, calc((100dvh - 106px - var(--su) - var(--barra-giu)) / 3), 59.26vw); } }
+
+/* i voti degli altri due, sotto le tue stelle */
+.altri-voti { display: flex; flex-wrap: wrap; gap: 2px 16px; margin: 0 0 6px; font-size: 13px; }
+.altri-voti span { display: inline-flex; align-items: center; gap: 6px; }
+.altri-voti b { font-weight: 600; }
+.altri-voti em { font-style: normal; opacity: .7; }
+.altri-voti i { display: inline-flex; gap: 1px; }
+.altri-voti svg { width: 15px; height: 15px; fill: rgba(255, 255, 255, .35); }
+.altri-voti svg.piena { fill: #ffc42e; }
+.chi-sei { display: grid; gap: 8px; }
+.chi-sei button { min-height: 52px; border-radius: 14px; background: #eef1f5; font-size: 17px; font-weight: 600; }
