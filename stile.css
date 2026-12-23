@@ -66,7 +66,7 @@ h1, h2, p { margin: 0; }
 .quadro { position: relative; height: 100%; scroll-snap-align: start; scroll-snap-stop: always; color: #fff; overflow: hidden; }
 .schermo { position: absolute; inset: var(--su) 0 auto; margin: 0 auto; height: min(calc(100% - var(--su)), calc(100vw * 16 / 9)); max-width: 100%; aspect-ratio: 9 / 16; }
 .schermo img, .schermo video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; }
-.pausa { position: absolute; inset: 0; margin: auto; width: 72px; height: 72px; border-radius: 50%; background: rgba(0, 0, 0, .45); display: none; place-items: center; pointer-events: none; }
+.pausa { position: absolute; inset: 0; margin: auto; width: 72px; height: 72px; border-radius: 50%; background: rgba(0, 0, 0, .45); display: none; place-items: center; }
 .pausa svg { width: 32px; height: 32px; fill: #fff; margin-left: 4px; }
 .quadro.in-pausa .pausa { display: grid; }
 .attesa { position: absolute; inset: 0; margin: auto; width: 64px; height: 64px; border-radius: 50%; display: none; background: conic-gradient(#fff calc(var(--av, 0) * 1turn), rgba(255, 255, 255, .3) 0); -webkit-mask: radial-gradient(circle, transparent 26px, #000 27px); mask: radial-gradient(circle, transparent 26px, #000 27px); }
@@ -77,6 +77,24 @@ h1, h2, p { margin: 0; }
 .titolo h2 { flex: 1; min-width: 0; font-size: 16px; font-weight: 700; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .gemello { flex: none; min-height: 30px; padding: 0 10px; border-radius: 15px; background: var(--verde); color: #fff; font-size: 12px; font-weight: 700; }
 .manca { flex: none; font-size: 12px; opacity: .7; }
+.altro { flex: none; min-height: 30px; padding: 0 11px; border-radius: 15px; background: rgba(255, 255, 255, .2); color: #fff; font-size: 12px; font-weight: 600; }
+.riga-voto { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 2px 10px; }
+.comandi { display: flex; align-items: center; gap: 6px; margin-top: 2px; }
+.tasto-pausa { flex: none; width: 34px; height: 34px; margin-left: -9px; display: grid; place-items: center; }
+.tasto-pausa svg { width: 18px; height: 18px; fill: #fff; }
+.tasto-pausa svg + svg, .quadro.in-pausa .tasto-pausa svg:first-child { display: none; }
+.quadro.in-pausa .tasto-pausa svg + svg { display: block; }
+/* Telefono: chiuso si vede solo il titolo; un tocco sul video toglie tutto (.pulito), un altro lo rimette. Sugli schermi larghi vale largo.css. */
+@media (max-width: 699.98px) {
+  .sotto { transition: opacity .18s, visibility .18s; }
+  .comandi .barra { flex: 1; min-width: 0; width: auto; margin: 0; }
+  .feed:not(.aperto) .sotto { padding-top: 22px; background: linear-gradient(transparent, rgba(0, 0, 0, .5)); }
+  .feed:not(.aperto) .resto { display: none; }
+  .feed:not(.aperto) .titolo h2 { text-shadow: 0 1px 3px rgba(0, 0, 0, .8); }
+  .altro .meno, .feed.aperto .altro .piu { display: none; }
+  .feed.aperto .altro .meno { display: inline; }
+  .feed.pulito .sotto { opacity: 0; visibility: hidden; }
+}
 .sotto .nota { margin-top: 2px; font-size: 13px; color: #ffd98a; }
 .dove { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 10px; margin-top: 4px; font-size: 13px; }
 .dove > span:first-child { opacity: .75; }

@@ -248,28 +248,45 @@
   }
   function quadro(v) {
     const q = nodo('section', 'quadro'), s = nodo('div', 'schermo'), img = nodo('img'), sotto = nodo('div', 'sotto'), riga = nodo('div', 'titolo');
-    const barra = nodo('input', 'barra'), pausa = nodo('span', 'pausa'), g = gemello(v);
+    // Sul telefono (Matteo, 23/12) sotto il video resta solo il titolo con «Mostra altro»: il resto (voti, programma, nota, social) si apre da lì.
+    const resto = nodo('div', 'resto'), rigaVoto = nodo('div', 'riga-voto'), comandi = nodo('div', 'comandi');
+    const barra = nodo('input', 'barra'), pausa = bottone('pausa', null, () => parti()), g = gemello(v);
+    const altro = bottone('altro', null, () => dettagli(!feed.classList.contains('aperto'))), tastoPausa = bottone('tasto-pausa', null, () => { if (quadri[attivo]?.q === q && lettore.getAttribute('src')) pausaOParti(); });
     q.dataset.file = v.video; img.alt = '';
-    pausa.append(disegno('M6 3.5v17l15-8.5z'));
+    pausa.append(disegno('M6 3.5v17l15-8.5z')); pausa.setAttribute('aria-label', 'Riprendi il video');
     s.append(img, nodo('span', 'attesa'), pausa);
-    riga.append(nodo('h2', '', v.titolo));
-    if (g) riga.append(bottone('gemello', v.lingua === 'en' ? 'FR ✓ Guarda' : 'Guarda in inglese', () => apri([g], 0)));
-    else riga.append(nodo('span', 'manca', v.lingua === 'en' ? 'Francese: non c\'è' : 'Inglese: non c\'è'));
+    altro.append(nodo('span', 'piu', 'Mostra altro'), nodo('span', 'meno', 'Mostra meno')); altro.setAttribute('aria-expanded', feed.classList.contains('aperto'));
+    riga.append(nodo('h2', '', v.titolo), altro);
+    rigaVoto.append(stelle(v));
+    if (g) rigaVoto.append(bottone('gemello', v.lingua === 'en' ? 'FR ✓ Guarda' : 'Guarda in inglese', () => apri([g], 0)));
+    else rigaVoto.append(nodo('span', 'manca', v.lingua === 'en' ? 'Francese: non c\'è' : 'Inglese: non c\'è'));
     const [suoi, giudizi] = altriVoti(v);
-    sotto.append(riga, stelle(v), suoi);
-    if (pieno) sotto.append(window.Obiettivi.bottone(v));
-    if (v.nota) sotto.append(nodo('p', 'nota', v.nota));
+    resto.append(rigaVoto, suoi);
+    if (pieno) resto.append(window.Obiettivi.bottone(v));
+    if (v.nota) resto.append(nodo('p', 'nota', v.nota));
     const dove = nodo('div');
     const doveSta = x => {
       const fuori = x.app.filter(a => a.stato === 'uscito'), dentro = x.app.filter(a => a.stato !== 'uscito');
       dove.replaceChildren(...[fuori.length && gruppo('Uscito su', fuori), dentro.length && gruppo(x.stato === 'decidere' ? 'Andrebbe su' : 'Da pubblicare su', dentro)].filter(Boolean));
     };
-    doveSta(v); sotto.append(dove);
+    doveSta(v); resto.append(dove);
     barra.type = 'range'; barra.min = 0; barra.max = 1000; barra.value = 0; barra.setAttribute('aria-label', 'Punto del video');
     barra.oninput = () => { if (lettore.duration) lettore.currentTime = barra.value / 1000 * lettore.duration; barra.style.setProperty('--p', barra.value / 10 + '%'); };
-    sotto.append(barra); q.append(s, sotto);
-    s.onclick = () => { if (quadri[attivo]?.q === q && lettore.src) pausaOParti(); };
+    tastoPausa.append(disegno('M7 4h3.5v16H7zM13.5 4H17v16h-3.5z'), disegno('M6 3.5v17l15-8.5z')); tastoPausa.setAttribute('aria-label', 'Ferma o riprendi il video');
+    comandi.append(tastoPausa, barra); sotto.append(riga, resto, comandi); q.append(s, sotto);
+    // Telefono: un tocco sul video toglie o rimette tutto quello che gli sta sopra; si ferma col tastino accanto alla barra.
+    // Schermi larghi: i dati stanno di fianco e non coprono niente, quindi il clic sul video lo ferma come prima.
+    q.onclick = e => {
+      if (quadri[attivo]?.q !== q || e.target.closest('.sotto, .pausa')) return;
+      if (!LARGO.matches) feed.classList.toggle('pulito');
+      else if (e.target.closest('.schermo') && lettore.getAttribute('src')) pausaOParti();
+    };
     return { q, img, barra, v, doveSta, giudizi };
+  }
+  const LARGO = matchMedia('(min-width: 700px)');
+  function dettagli(si) {
+    feed.classList.toggle('aperto', si); scrivi('videoteca.dettagli', si ? '1' : null);   // la scelta resta su questo telefono
+    feed.querySelectorAll('.altro').forEach(b => b.setAttribute('aria-expanded', si));
   }
   const parti = () => lettore.play().catch(() => quadri[attivo]?.q.classList.add('in-pausa'));
   const pausaOParti = () => lettore.paused ? parti() : lettore.pause();
@@ -305,6 +322,7 @@
     navigator.storage?.persist?.();
     guarda?.disconnect();
     if (feed.hidden) history.pushState({ aperto: true }, '');   // così il tasto indietro del telefono torna alla griglia
+    feed.classList.remove('pulito'); feed.classList.toggle('aperto', leggi('videoteca.dettagli') === '1');
     turno++; attivo = -1; quadri = l.map(quadro); feed.replaceChildren(...quadri.map(x => x.q));
     feed.hidden = $('chiudi').hidden = false; $('prima').hidden = $('dopo').hidden = l.length < 2; document.body.classList.add('fermo'); colore.content = '#000000';
     feed.scrollTop = quadri[i].q.offsetTop;

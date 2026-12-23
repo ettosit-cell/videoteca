@@ -30,6 +30,9 @@
   .schermo { inset: 0 var(--dati) 0 0; margin: auto; width: var(--largo-video); height: auto; max-width: none; }
   .sotto { inset: 0 0 0 auto; width: var(--dati); padding: calc(28px + var(--su)) 28px 28px; display: flex; flex-direction: column; justify-content: safe center; gap: 12px; overflow-y: auto; background: #15191e; pointer-events: auto; }
   .sotto > * { flex: none; }
+  .resto, .comandi { display: contents; }
+  .resto > * { flex: none; }
+  .altro, .tasto-pausa { display: none; }
   .titolo { flex-direction: column; align-items: flex-start; }
   .titolo h2 { flex: none; font-size: 26px; line-height: 1.2; white-space: normal; }
   .gemello { min-height: 34px; padding: 0 14px; border-radius: 17px; font-size: 13px; }
