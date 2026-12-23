@@ -110,3 +110,5 @@
 .c-ingranaggio[aria-pressed="true"] { background: #0f1419; color: #fff; }
 /* a video aperto l'avviso sta in alto, così non copre il tasto */
 .con-basso.fermo .avviso { top: calc(62px + var(--su)); bottom: auto; }
+/* sul telefono si vedono 9 video interi come prima, anche con la barra in basso: le tessere si accorciano di un soffio */
+@media (max-width: 600px) { .con-basso .griglia .tessera { aspect-ratio: auto; height: clamp(53.3vw, calc((100dvh - 106px - var(--su) - var(--barra-giu)) / 3), 59.26vw); } }
