@@ -1,5 +1,5 @@
 /* Video Wilgo: griglia dei video per stato, a tutto schermo con un tocco. Le altre parti (obiettivi.js, cruscotto.js) si vedono solo
-   con l'accesso pieno. Le sezioni sono in inglese; i francesi hanno la loro.
+   con l'accesso pieno. Le sezioni mostrano gli inglesi.
    Un video scaricato resta nella memoria del telefono (IndexedDB) finché esiste: parte subito, anche senza rete. */
 (() => {
   'use strict';
@@ -8,8 +8,7 @@
   const SEZIONI = [
     ['pronto', 'Da pubblicare', v => v.lingua === 'en' && v.stato === 'pronto', 'Niente da pubblicare.'],
     ['pubblicato', 'Pubblicati', v => v.lingua === 'en' && v.stato === 'pubblicato', 'Nessun video in inglese è ancora uscito.'],
-    ['decidere', 'Da decidere', v => v.lingua === 'en' && v.stato === 'decidere', 'Niente da decidere.'],
-    ['fr', 'Francesi', v => v.lingua === 'fr', 'Nessun video in francese.']];
+    ['decidere', 'Da decidere', v => v.lingua === 'en' && v.stato === 'decidere', 'Niente da decidere.']];   // i francesi si aprono dalla spunta «FR ✓» del loro inglese
   const leggi = k => { try { return localStorage.getItem(k); } catch { return null; } };
   const scrivi = (k, v) => { try { v == null ? localStorage.removeItem(k) : localStorage.setItem(k, v); } catch { /* si va avanti senza */ } };
   const nodo = (tag, classe, testo) => { const n = document.createElement(tag); if (classe) n.className = classe; if (testo != null) n.textContent = testo; return n; };
@@ -336,10 +335,10 @@
   let tChiedi, tRiprova, mostrato = '';
   function mostra(dentro) { $('porta').hidden = dentro; if (dentro) vai(parte); else ['app', 'obiettivi', 'cruscotto', 'basso'].forEach(k => { $(k).hidden = true; }); }
 
-  /* ---- le parti dell'app: Video per tutti; Obiettivi, Analitiche, Agenda e Soldi solo con l'accesso pieno ---- */
+  /* ---- le parti dell'app: Video per tutti; Obiettivi, Analitiche, Task e Cassa solo con l'accesso pieno ---- */
   let pieno = leggi('videoteca.pieno') === '1', parte = pieno && sessionStorage.getItem('parte') || 'video';
   function vai(p) {
-    if (!pieno) p = 'video';
+    if (!pieno || !['obiettivi', 'analitiche', 'task', 'cassa', 'impostazioni'].includes(p)) p = 'video';
     if (p !== parte) scrollTo(0, 0);
     parte = p; try { sessionStorage.setItem('parte', p); } catch { /* si riparte dai video */ }
     const cruscotto = p !== 'video' && p !== 'obiettivi';

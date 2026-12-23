@@ -14,9 +14,9 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" sizes="192x192" href="icona-192.png">
 <link rel="apple-touch-icon" href="icona-180.png">
-<link rel="stylesheet" href="stile.css?v=7">
-<link rel="stylesheet" href="cruscotto.css?v=7">
-<link rel="stylesheet" href="obiettivi.css?v=7">
+<link rel="stylesheet" href="stile.css?v=8">
+<link rel="stylesheet" href="cruscotto.css?v=8">
+<link rel="stylesheet" href="obiettivi.css?v=8">
 </head>
 <body>
 <main id="app" hidden>
@@ -52,45 +52,20 @@
 
 <section id="panoramica" data-vista="analitiche" class="c-kpi" aria-label="Numeri principali"></section>
 
-<div class="c-griglia c-g-cal" data-vista="agenda" hidden>
-  <section id="calendario" class="c-scheda" aria-labelledby="t-cal">
-    <div class="c-scheda-testa">
-      <h2 id="t-cal">Calendario</h2>
-      <div class="c-cal-comandi">
-        <button type="button" class="c-btn c-piccolo" id="cal-oggi">Oggi</button>
-        <button type="button" class="c-btn c-icona" id="cal-prima" aria-label="Mese precedente">
-          <svg viewBox="0 0 20 20" aria-hidden="true"><path d="m12 5-5 5 5 5"/></svg></button>
-        <strong id="cal-mese" class="c-cal-mese" aria-live="polite"></strong>
-        <button type="button" class="c-btn c-icona" id="cal-dopo" aria-label="Mese successivo">
-          <svg viewBox="0 0 20 20" aria-hidden="true"><path d="m8 5 5 5-5 5"/></svg></button>
-      </div>
-    </div>
-    <ul class="c-legenda" id="cal-legenda" aria-label="Colori dei social"></ul>
-    <div class="c-cal" id="cal">
-      <div class="c-cal-nomi" aria-hidden="true"><span>lun</span><span>mar</span><span>mer</span><span>gio</span><span>ven</span><span>sab</span><span>dom</span></div>
-      <div class="c-cal-griglia" id="cal-griglia"></div>
-    </div>
-    <div class="c-cal-giorno" id="cal-giorno" aria-live="polite"></div>
-  </section>
-
-  <section id="cose" class="c-scheda" aria-labelledby="t-cose">
-    <div class="c-scheda-testa">
-      <h2 id="t-cose">Cose da fare</h2>
-      <span class="c-conta" id="cose-conta"></span>
-    </div>
-    <form id="cose-nuova" class="c-nuova" autocomplete="off">
-      <label class="c-nascosto" for="cosa-testo">Nuova cosa da fare</label>
-      <input id="cosa-testo" type="text" maxlength="200" placeholder="Aggiungi una cosa da fare">
-      <button type="submit" class="c-btn c-primario">Aggiungi</button>
-    </form>
-    <p class="c-nota" id="cose-nota" hidden></p>
-    <ul class="c-cose" id="cose-lista"></ul>
-    <details class="c-fatte" id="cose-fatte">
-      <summary><span id="fatte-titolo">Fatte</span></summary>
-      <ul class="c-cose c-fatte-lista" id="fatte-lista"></ul>
-    </details>
-  </section>
-</div>
+<section id="cose" data-vista="task" class="c-task" hidden aria-labelledby="cose-conta">
+  <p class="c-task-conta" id="cose-conta"></p>
+  <form id="cose-nuova" class="c-nuova" autocomplete="off">
+    <label class="c-nascosto" for="cosa-testo">Nuovo task</label>
+    <input id="cosa-testo" type="text" maxlength="200" placeholder="Aggiungi un task">
+    <button type="submit" class="c-btn c-primario">Aggiungi</button>
+  </form>
+  <p class="c-nota" id="cose-nota" hidden></p>
+  <ul class="c-cose" id="cose-lista"></ul>
+  <details class="c-scheda c-tendina" id="cose-fatte">
+    <summary><span class="c-faccina" aria-hidden="true">✅</span><h3>Fatti</h3><em id="fatte-conta"></em><svg class="c-freccia" viewBox="0 0 20 20" aria-hidden="true"><path d="m5 8 5 5 5-5"/></svg></summary>
+    <ul class="c-cose c-fatte-lista" id="fatte-lista"></ul>
+  </details>
+</section>
 
 <section id="analitiche" data-vista="analitiche" aria-labelledby="t-ana">
   <div class="c-sezione-testa">
@@ -109,25 +84,38 @@
         <div class="c-scorri" id="grafico-tabella-corpo"></div>
       </details>
     </div>
-    <div class="c-scheda" id="scheda-canali">
-      <div class="c-scheda-testa"><h3>Per social e per canale</h3></div>
-      <div id="canali"></div>
-    </div>
-    <div class="c-scheda c-larga" id="scheda-top">
-      <div class="c-scheda-testa"><h3 id="top-titolo">Video più visti</h3></div>
+    <details class="c-scheda c-tendina" id="scheda-top">
+      <summary><span class="c-faccina" aria-hidden="true">🔥</span><h3 id="top-titolo">Video più visti</h3><svg class="c-freccia" viewBox="0 0 20 20" aria-hidden="true"><path d="m5 8 5 5 5-5"/></svg></summary>
       <ol class="c-top" id="top"></ol>
-    </div>
+    </details>
+    <details class="c-scheda c-tendina" id="scheda-canali">
+      <summary><span class="c-faccina" aria-hidden="true">📊</span><h3>Per social e per canale</h3><svg class="c-freccia" viewBox="0 0 20 20" aria-hidden="true"><path d="m5 8 5 5 5-5"/></svg></summary>
+      <div id="canali"></div>
+    </details>
   </div>
 </section>
 
-<section id="soldi" data-vista="soldi" hidden aria-labelledby="t-soldi">
-  <h2 id="t-soldi" class="c-nascosto">Soldi</h2>
-  <div class="c-kpi c-kpi-soldi" id="soldi-numeri"></div>
+<section id="soldi" data-vista="cassa" class="c-cassa" hidden aria-labelledby="t-soldi">
+  <h2 id="t-soldi" class="c-nascosto">Cassa</h2>
+  <div class="c-scheda c-cassa-capo" id="cassa-capo"></div>
+  <div class="c-kpi" id="soldi-numeri"></div>
   <div class="c-scheda">
-    <div class="c-scheda-testa"><h3>Entrate e spese</h3></div>
-    <div class="c-scorri"><table class="c-mov" id="soldi-tabella"></table></div>
-    <p class="c-nota" id="soldi-nota"></p>
+    <div class="c-cassa-titolo"><span class="c-faccina" aria-hidden="true">📅</span><h3>Prossime scadenze</h3></div>
+    <ul class="c-movimenti" id="cassa-scadenze"></ul>
   </div>
+  <div class="c-scheda">
+    <div class="c-cassa-titolo"><span class="c-faccina" aria-hidden="true">💸</span><h3>Dove vanno i soldi</h3></div>
+    <ul class="c-voci-spesa" id="cassa-voci"></ul>
+  </div>
+  <details class="c-scheda c-tendina" id="scheda-movimenti">
+    <summary><span class="c-faccina" aria-hidden="true">🧮</span><h3>Entrate e spese</h3><em id="mov-conta"></em><svg class="c-freccia" viewBox="0 0 20 20" aria-hidden="true"><path d="m5 8 5 5 5-5"/></svg></summary>
+    <ul class="c-movimenti" id="soldi-movimenti"></ul>
+  </details>
+  <details class="c-scheda c-tendina" id="scheda-previsto">
+    <summary><span class="c-faccina" aria-hidden="true">📈</span><h3>Guadagno dalle visualizzazioni</h3><svg class="c-freccia" viewBox="0 0 20 20" aria-hidden="true"><path d="m5 8 5 5 5-5"/></svg></summary>
+    <ul class="c-movimenti" id="cassa-previsto"></ul>
+    <p class="c-nota">È una stima: Wilgo paga solo le visualizzazioni dei Paesi concordati, quindi la cifra vera può essere più bassa.</p>
+  </details>
 </section>
 
 <section id="impostazioni" data-vista="impostazioni" hidden class="c-scheda" aria-labelledby="t-imp">
@@ -167,8 +155,8 @@
   <button type="button" data-parte="video"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="3.5" width="17" height="17" rx="4.5"/><path d="M10 8.8v6.4l5.4-3.2z"/></svg>Video</button>
   <button type="button" data-parte="obiettivi"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="4.4"/><circle cx="12" cy="12" r=".9"/></svg>Obiettivi</button>
   <button type="button" data-parte="analitiche"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h16M7 16.5V12M12 16.5V5.5M17 16.5V9"/></svg>Analitiche</button>
-  <button type="button" data-parte="agenda"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15.5" rx="3"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg>Agenda</button>
-  <button type="button" data-parte="soldi"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M15.3 8.8a4 4 0 1 0 0 6.4M7.6 11h5.6M7.6 13h5.6"/></svg>Soldi</button>
+  <button type="button" data-parte="task"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="3.5" width="17" height="17" rx="5"/><path d="m8 12.3 2.8 2.8L16.2 9.4"/></svg>Task</button>
+  <button type="button" data-parte="cassa"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18.5 7.5V6a2 2 0 0 0-2-2H6a2.5 2.5 0 0 0 0 5h12.5a2 2 0 0 1 2 2v7a2 2 0 0 1-2 2H6a2.5 2.5 0 0 1-2.5-2.5v-11M16.4 14.5h.1"/></svg>Cassa</button>
 </nav>
 
 <div id="feed" class="feed" hidden></div>
@@ -183,10 +171,10 @@
 </section>
 <div id="foglio" class="foglio" hidden><button type="button" class="foglio-fuori" aria-label="Chiudi"></button><section class="foglio-corpo" role="dialog" aria-modal="true" aria-labelledby="foglio-titolo"></section></div>
 <p id="avviso" class="avviso" role="status" hidden></p>
-<script src="config.js?v=7"></script>
-<script src="icone.js?v=7"></script>
-<script src="cruscotto.js?v=7"></script>
-<script src="obiettivi.js?v=7"></script>
-<script src="app.js?v=7"></script>
+<script src="config.js?v=8"></script>
+<script src="icone.js?v=8"></script>
+<script src="cruscotto.js?v=8"></script>
+<script src="obiettivi.js?v=8"></script>
+<script src="app.js?v=8"></script>
 </body>
 </html>

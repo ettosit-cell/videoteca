@@ -1,4 +1,4 @@
-/* Le sezioni Analitiche, Agenda, Soldi e Impostazioni: la dashboard Wilgo portata dentro l'app (Etto, 23/12).
+/* Le sezioni Analitiche, Task, Cassa e Impostazioni: la dashboard Wilgo portata dentro l'app (Etto, 23/12).
    Legge i dati condivisi (canali, post, storico, soldi, cose) con la stessa chiave dei video e scrive solo le cose da fare.
    L'ingresso, il menu e il cambio di sezione li fa app.js. Le classi prendono da sole il prefisso c-. */
 (function () {
@@ -28,12 +28,11 @@
   var fNum = new Intl.NumberFormat('it-IT', { useGrouping: 'always' });
   var fEuro = new Intl.NumberFormat('it-IT', { style: 'currency', currency: 'EUR', useGrouping: 'always' });
   var fParti = new Intl.DateTimeFormat('en-GB', { timeZone: FUSO, year: 'numeric', month: '2-digit', day: '2-digit' });
-  var fOra = new Intl.DateTimeFormat('it-IT', { timeZone: FUSO, hour: '2-digit', minute: '2-digit' });
   var fQuando = new Intl.DateTimeFormat('it-IT', { timeZone: FUSO, day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
   var fGiorno = new Intl.DateTimeFormat('it-IT', { timeZone: 'UTC', day: 'numeric', month: 'short' });
   var fGiornoAnno = new Intl.DateTimeFormat('it-IT', { timeZone: 'UTC', day: 'numeric', month: 'short', year: 'numeric' });
   var fGiornoLungo = new Intl.DateTimeFormat('it-IT', { timeZone: 'UTC', weekday: 'long', day: 'numeric', month: 'long' });
-  var fMese = new Intl.DateTimeFormat('it-IT', { timeZone: 'UTC', month: 'long', year: 'numeric' });
+  var fMeseCorto = new Intl.DateTimeFormat('it-IT', { timeZone: 'UTC', month: 'short' });
 
   function chiaveDi(data) {
     var p = {};
@@ -90,7 +89,6 @@
   function $(id) { return document.getElementById(id); }
   function icona(d) { return sv('svg', { viewBox: '0 0 12 12', 'aria-hidden': 'true' }, sv('path', { d: d })); }
   var I_SPUNTA = 'm2.5 6.2 2.3 2.3 4.7-5';
-  var I_OROLOGIO = 'M6 3v3l2 1.4M6 1.2a4.8 4.8 0 1 0 0 9.6 4.8 4.8 0 0 0 0-9.6';
   var I_ERRORE = 'M6 2.5v4M6 9v.4';
   function coloreSocial(id) { return SOCIAL_ID[id] ? 'var(--c-' + id + ')' : 'var(--inchiostro-3)'; }
   function faccia(chi) { return el('span', { class: 'faccia', 'aria-hidden': 'true', text: nomeDi(chi).charAt(0).toUpperCase() }); }
@@ -101,7 +99,7 @@
   function leggi(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
   function scrivi(k, v) { try { if (v == null) localStorage.removeItem(k); else localStorage.setItem(k, v); } catch (e) { /* senza memoria locale si va avanti lo stesso */ } }
 
-  var ui = { periodo: 30, social: 'tutti', misura: 'giorno', mese: null, giorno: null, bozza: '', fatteAperte: false };
+  var ui = { periodo: 30, social: 'tutti', misura: 'giorno' };
   var CFG = window.CONFIG;
   var chi = leggi('wilgo.chi');
   if (!NOMI[chi] || chi === 'claude') chi = null;
@@ -158,7 +156,6 @@
     }
     m.letto = {};
     st.forEach(function (s) { for (var c in (s.viste || {})) m.letto[c] = true; });
-    m.nonLetti = m.contano.filter(function (sid) { return !m.canali.some(function (c) { return c.social === sid && m.letto[c.id]; }); });
     var n = m.giorni.length;
     m.senzaNumeri = n === 0;   // nessuna visualizzazione caricata: si mostra un trattino, non uno zero
     m.totCanale = function (id) { var a = m.cum[id]; return a && a.length ? a[a.length - 1] : 0; };
@@ -176,7 +173,6 @@
       if (!ui.periodo) return a[n - 1];
       return Math.max(0, a[n - 1] - a[Math.max(0, m.da - 1)]);
     };
-    m.delta7 = n > 7 ? m.canali.reduce(function (s, c) { return s + Math.max(0, m.cum[c.id][n - 1] - m.cum[c.id][n - 8]); }, 0) : null;
 
     m.post = (d.post || []).filter(function (p) { return p && istante(p.quando); }).map(function (p) {
       var q = istante(p.quando), c = m.canaleId[p.canale];
@@ -184,12 +180,10 @@
       return {
         id: testo(p.id, 80), titolo: testo(p.titolo, 140) || 'Senza titolo', canale: c || null,
         social: c ? c.social : null, quando: q, giorno: chiaveDi(q),
-        stato: p.stato === 'pubblicato' || p.stato === 'errore' ? p.stato : 'programmato',
+        stato: p.stato === 'pubblicato' || p.stato === 'errore' ? p.stato : 'programmato', video: testo(p.video, 80) || null,
         viste: p.viste == null ? null : Math.max(0, numero(p.viste)), link: link
       };
     }).sort(function (a, b) { return a.quando - b.quando; });
-    m.perGiorno = {};
-    m.post.forEach(function (p) { (m.perGiorno[p.giorno] = m.perGiorno[p.giorno] || []).push(p); });
     var ora = Date.now();
     m.pubblicati = m.post.filter(function (p) { return p.stato === 'pubblicato'; });
     m.inProgramma = m.post.filter(function (p) { return p.stato === 'programmato' && p.quando.getTime() >= ora; });
@@ -198,7 +192,7 @@
       return {
         tipo: s.tipo, data: eChiave(s.data) ? s.data : null, dataTesto: testo(s.dataTesto, 40), cosa: testo(s.cosa, 160), importo: Math.abs(numero(s.importo)),
         chi: testo(s.chi, 30), scadenza: eChiave(s.scadenza) ? s.scadenza : null, nota: testo(s.nota, 300),
-        anticipo: s.anticipo === true, rimborsabile: s.rimborsabile === true
+        anticipo: s.anticipo === true, rimborsabile: s.rimborsabile === true, rinnova: s.rinnova === true, emoji: testo(s.emoji, 8), voce: testo(s.voce, 40)
       };
     }).sort(function (a, b) { return (b.data || '') < (a.data || '') ? -1 : (b.data || '') > (a.data || '') ? 1 : 0; });
     function somma(f) { return m.soldi.reduce(function (s, x) { return s + (f(x) ? x.importo : 0); }, 0); }
@@ -225,7 +219,7 @@
     if (statoDb === 'attesa') agg.textContent = 'Carico i dati…';
     else if (statoDb === 'chiusa') agg.textContent = 'Accesso riservato';
     else if (statoDb === 'errore') agg.textContent = 'Dati non raggiungibili';
-    else if (m.aggiornato) agg.textContent = 'Numeri aggiornati il ' + fQuando.format(m.aggiornato) + ' (ora italiana)';
+    else if (m.aggiornato) agg.textContent = 'Aggiornate il ' + fQuando.format(m.aggiornato);
     else agg.textContent = 'Nessun numero caricato ancora';
 
     var b = $('btn-chi');
@@ -245,161 +239,84 @@
     }
   }
 
+  /* ================= segni: loghi dei social, spunta, orologio, faccine ================= */
+
+  function logo(id, classe) {
+    return el('span', { class: 'logo ' + id + (classe ? ' ' + classe : ''), role: 'img', 'aria-label': SOCIAL_ID[id].nome },
+      sv('svg', { viewBox: '0 0 24 24', 'aria-hidden': 'true' }, sv('path', { d: window.ICONE[id] })));
+  }
+  function loghi(ids) { return el('div', { class: 'loghi' }, ids.map(function (id) { return logo(id); })); }
+  // La spunta blu smerlata, come quella dei profili verificati di Instagram.
+  function smerlo() {
+    var n = 12, p = [];
+    for (var i = 0; i <= n; i++) { var a = i / n * 2 * Math.PI; p.push((12 + 9.9 * Math.sin(a)).toFixed(2) + ' ' + (12 - 9.9 * Math.cos(a)).toFixed(2)); }
+    return 'M' + p[0] + p.slice(1).map(function (x) { return 'A2.9 2.9 0 0 1 ' + x; }).join('') + 'Z';
+  }
+  function spuntaBlu() {
+    return el('span', { class: 'segno-spunta', 'aria-hidden': 'true' }, sv('svg', { viewBox: '0 0 24 24' }, sv('path', { class: 'fondo', d: smerlo() }), sv('path', { class: 'tratto-bianco', d: 'M7.6 12.4l3 3 5.9-6.2' })));
+  }
+  function orologio() {
+    return el('span', { class: 'segno-orologio', 'aria-hidden': 'true' }, sv('svg', { viewBox: '0 0 24 24' }, sv('circle', { cx: 12, cy: 12, r: 7.2 }), sv('path', { d: 'M12 8v4.2l2.7 1.7' })));
+  }
+  function faccina(e) { return el('span', { class: 'faccina', 'aria-hidden': 'true', text: e }); }
+  var BANDIERE = { FR: '🇫🇷', US: '🇺🇸' };
+  function paeseCon(p) { return [faccina(BANDIERE[p] || '🌍'), PAESI[p] || p]; }
+
   /* ================= numeri principali ================= */
 
-  function scintilla(valori) {
-    var max = Math.max.apply(null, valori), n = valori.length;
-    if (n < 3 || max <= 0) return null;
-    var pt = valori.map(function (v, i) { return [(i / (n - 1)) * 100, 30 - (v / max) * 26]; });
-    var d = pt.map(function (p, i) { return (i ? 'L' : 'M') + p[0].toFixed(2) + ' ' + p[1].toFixed(2); }).join('');
-    var ultimo = pt[n - 1];
-    return el('div', { class: 'scintilla', style: 'position:relative', 'aria-hidden': 'true' },
-      sv('svg', { viewBox: '0 0 100 32', preserveAspectRatio: 'none' },
-        sv('path', { d: d + 'L100 32L0 32Z', style: 'fill:var(--accento);opacity:.09' }),
-        sv('path', { d: d, style: 'fill:none;stroke:var(--inchiostro-3);stroke-width:1.5;stroke-linejoin:round;stroke-linecap:round', 'vector-effect': 'non-scaling-stroke' })),
-      el('span', { style: 'position:absolute;right:-4px;top:' + (ultimo[1] / 32 * 100).toFixed(1) + '%;width:8px;height:8px;margin-top:-4px;border-radius:50%;background:var(--accento);box-shadow:0 0 0 2px var(--carta)' }));
-  }
-  function tessera(etichetta, valore, dett, extra) {
-    return el('div', { class: 'tessera' },
-      el('span', { class: 'etichetta', text: etichetta }),
-      el('span', { class: 'valore', text: valore }),
-      dett ? el('span', { class: 'dett', text: dett }) : null, extra || null);
+  // Una tessera: l'etichetta, il numero, un segno di fianco e qualcosa sotto (loghi o poche parole).
+  function tessera(o) {
+    return el('div', { class: 'tessera' + (o.larga ? ' larga' : '') },
+      el('span', { class: 'etichetta', text: o.nome }),
+      el('span', { class: 'numero' }, el('span', { class: 'valore', text: o.valore }), o.segno || null),
+      o.sotto ? (typeof o.sotto === 'string' ? el('span', { class: 'dett', text: o.sotto }) : o.sotto) : null);
   }
   function renderKpi(m) {
-    var c = $('panoramica');
-    var n = m.giorni.length, da = Math.max(1, n - 30), tot = [];
-    for (var i = da; i < n; i++) tot.push(m.canali.reduce(function (s, k) { return s + m.alGiorno(k.id, i); }, 0));
-    var prossimo = m.inProgramma[0];
-    var manca = m.nonLetti.length && !m.senzaNumeri ? '. ' + m.nonLetti.map(function (s) { return SOCIAL_ID[s].nome; }).join(' e ') + ' non si legge ancora' : '';
-    var nomiContano = m.contano.map(function (s) { return SOCIAL_ID[s].nome; }).join(' e ');
-    c.replaceChildren(
-      tessera('Visualizzazioni totali', m.senzaNumeri ? '–' : grande(m.totale),
-        m.senzaNumeri ? 'numeri non ancora caricati' : m.delta7 != null ? '+' + grande(m.delta7) + ' negli ultimi 7 giorni' : 'tutti i social insieme', scintilla(tot)),
-      tessera('Visualizzazioni che contano', m.senzaNumeri ? '–' : grande(m.totContano), nomiContano + ', quelle pagate' + manca),
-      tessera('Guadagno maturato', m.senzaNumeri ? '–' : fEuro.format(m.maturato), fEuro.format(m.cpm) + ' ogni 1.000 visualizzazioni che contano'),
-      tessera('Video pubblicati', fNum.format(m.pubblicati.length),
-        m.inProgramma.length ? m.inProgramma.length + ' in programma, il prossimo ' + fQuando.format(prossimo.quando) : 'nessuno in programma')
+    $('panoramica').replaceChildren(
+      tessera({ nome: 'Visualizzazioni totali', valore: m.senzaNumeri ? '–' : grande(m.totale), larga: true, sotto: loghi(['instagram', 'tiktok', 'youtube', 'snapchat', 'facebook']) }),
+      tessera({ nome: 'Visualizzazioni che contano', valore: m.senzaNumeri ? '–' : grande(m.totContano), sotto: loghi(m.contano.slice().sort()) }),
+      tessera({ nome: 'Guadagno maturato', valore: m.senzaNumeri ? '–' : fEuro.format(m.maturato), segno: faccina('💰') }),
+      tessera({ nome: 'Video pubblicati', valore: fNum.format(m.pubblicati.length), segno: spuntaBlu() }),
+      tessera({ nome: 'Video in programma', valore: fNum.format(m.inProgramma.length), segno: orologio() })
     );
   }
+  function dovePost(p) { return p.canale ? SOCIAL_ID[p.social].nome + ' ' + (PAESI[p.canale.paese] || p.canale.paese) : 'Canale sconosciuto'; }
 
-  /* ================= calendario ================= */
-
-  function etichettaStato(p) {
-    if (p.stato === 'pubblicato') return pill('bene', 'Pubblicato', I_SPUNTA);
-    if (p.stato === 'errore') return pill('crit', 'Non riuscito', I_ERRORE);
-    return pill('', 'In programma', I_OROLOGIO);
-  }
-  function dovePost(p, corto) {
-    if (!p.canale) return 'Canale sconosciuto';
-    var s = SOCIAL_ID[p.social];
-    return (corto ? s.corto : s.nome) + ' ' + (corto ? p.canale.paese : (PAESI[p.canale.paese] || p.canale.paese));
-  }
-  function renderCalendario(m) {
-    if (!ui.mese) ui.mese = m.oggi.slice(0, 7);
-    if (!ui.giorno) ui.giorno = m.oggi;
-    var anno = +ui.mese.slice(0, 4), mese = +ui.mese.slice(5, 7);
-    var primo = ui.mese + '-01';
-    $('cal-mese').textContent = fMese.format(dataDi(primo));
-    var sposta = (dataDi(primo).getUTCDay() + 6) % 7;            // lunedì = 0
-    var lungo = new Date(Date.UTC(anno, mese, 0)).getUTCDate();
-    var celle = Math.ceil((sposta + lungo) / 7) * 7;
-    var g = $('cal-griglia');
-    var nodi = [];
-    for (var i = 0; i < celle; i++) {
-      var k = piuGiorni(primo, i - sposta);
-      var lista = m.perGiorno[k] || [];
-      var classi = 'giorno' + (k.slice(0, 7) !== ui.mese ? ' fuori' : '') + (k === m.oggi ? ' oggi' : '') + (k === ui.giorno ? ' scelto' : '');
-      var chips = lista.slice(0, 3).map(function (p) {
-        return el('span', { class: 'chip' + (p.stato === 'pubblicato' ? ' fatto' : ''), style: '--c:' + coloreSocial(p.social) },
-          el('span', { class: 'ora', text: fOra.format(p.quando) }),
-          el('span', { class: 'dove dove-lungo', text: p.canale ? SOCIAL_ID[p.social].nome + ' ' + p.canale.paese : dovePost(p, false) }),
-          el('span', { class: 'dove dove-corto', text: dovePost(p, true) }));
-      });
-      var punti = lista.slice(0, 6).map(function (p) { return el('span', { class: 'punto', style: '--c:' + coloreSocial(p.social) }); });
-      nodi.push(el('button', {
-        type: 'button', class: classi, 'data-giorno': k, 'aria-pressed': k === ui.giorno ? 'true' : 'false',
-        'aria-label': fGiornoLungo.format(dataDi(k)) + (lista.length ? ', ' + lista.length + (lista.length === 1 ? ' contenuto' : ' contenuti') : '')
-      },
-        el('span', { class: 'num', text: String(+k.slice(8)) }),
-        el('span', { class: 'chips' }, chips),
-        lista.length > 3 ? el('span', { class: 'altri', text: '+' + (lista.length - 3) + (lista.length - 3 === 1 ? ' altro' : ' altri') }) : null,
-        el('span', { class: 'punti' }, punti)));
-    }
-    var fuoco = document.activeElement && document.activeElement.getAttribute ? document.activeElement.getAttribute('data-giorno') : null;
-    g.replaceChildren.apply(g, nodi);
-    if (fuoco) { var b = g.querySelector('[data-giorno="' + fuoco + '"]'); if (b) b.focus({ preventScroll: true }); }
-    renderGiorno(m);
-  }
-  function renderGiorno(m) {
-    var c = $('cal-giorno');
-    var lista = m.perGiorno[ui.giorno] || [];
-    var nodi = [el('h3', { text: fGiornoLungo.format(dataDi(ui.giorno)) })];
-    if (!lista.length) {
-      var pross = m.inProgramma[0];
-      nodi.push(el('p', { class: 'nota', text: 'Niente in programma questo giorno.' + (pross ? ' Prossima uscita: ' + fQuando.format(pross.quando) + ', ' + dovePost(pross, false) + '.' : '') }));
-    } else {
-      nodi.push(el('ul', { class: 'uscite' }, lista.map(function (p) {
-        return el('li', { class: 'uscita', style: '--c:' + coloreSocial(p.social) },
-          el('span', { class: 'ora', text: fOra.format(p.quando) }),
-          el('span', { class: 'titolo', text: p.titolo }),
-          etichettaStato(p),
-          el('span', { class: 'meta' },
-            el('span', { text: dovePost(p, false) + (p.canale && p.canale.nome ? ' · ' + p.canale.nome : '') }),
-            p.viste != null ? el('span', { text: grande(p.viste) + ' visualizzazioni' }) : null,
-            p.link ? el('a', { href: p.link, target: '_blank', rel: 'noopener', text: 'Apri il video' }) : null));
-      })));
-    }
-    c.replaceChildren.apply(c, nodi);
-  }
-  function spostaMese(n) {
-    var d = dataDi(ui.mese + '-15');
-    d.setUTCMonth(d.getUTCMonth() + n);
-    ui.mese = d.toISOString().slice(0, 7);
-    render();
-  }
-
-  /* ================= cose da fare ================= */
+  /* ================= task ================= */
 
   function renderCose(m) {
     var bloccato = statoDb !== 'pronto';
-    $('cose-conta').textContent = m.aperte.length ? m.aperte.length + (m.aperte.length === 1 ? ' aperta' : ' aperte') : '';
-    var form = $('cose-nuova');
-    form.querySelector('button').disabled = bloccato;
+    $('cose-nuova').querySelector('button').disabled = bloccato;
     $('cosa-testo').disabled = bloccato;
-    var nota = $('cose-nota');
-    var msg = msgCose;
-    nota.hidden = !msg;
-    nota.textContent = msg;
+    $('cose-nota').hidden = !msgCose;
+    $('cose-nota').textContent = msgCose;
+    var inCorso = m.aperte.filter(function (c) { return c.inCorso; }), libere = m.aperte.filter(function (c) { return !c.inCorso; });
+    $('cose-conta').replaceChildren(el('b', { text: String(m.aperte.length) }), ' task da fare');
 
-    var lista = $('cose-lista');
-    var nodi = m.aperte.map(function (c) {
-      var occupata = !!inScrittura[c.id] || bloccato;
-      var mia = c.inCorso && c.inCorso.chi === chi;
-      var sotto = [];
+    function riga(c) {
+      var occupata = !!inScrittura[c.id] || bloccato, mia = c.inCorso && c.inCorso.chi === chi, sotto = [];
       if (c.inCorso) {
-        sotto.push(el('span', { class: 'pill persona' }, mia ? 'La stai facendo tu' : 'La sta facendo ' + nomeDi(c.inCorso.chi)));
+        sotto.push(el('span', { class: 'chi-fa' }, faccia(c.inCorso.chi), mia ? 'Lo stai facendo tu' : 'Lo sta facendo ' + nomeDi(c.inCorso.chi)));
         if (mia) sotto.push(el('button', { type: 'button', class: 'btn sottile', disabled: occupata, onclick: function () { azione(c.id, 'lascia'); } }, 'Lascia'));
-      } else {
-        sotto.push(el('button', { type: 'button', class: 'btn piccolo', disabled: occupata, onclick: function () { azione(c.id, 'prendi'); } }, 'La faccio io'));
-      }
+      } else sotto.push(el('button', { type: 'button', class: 'btn piccolo', disabled: occupata, onclick: function () { azione(c.id, 'prendi'); } }, 'Lo faccio io'));
       return el('li', { class: 'cosa' + (mia ? ' mia' : '') },
-        el('button', { type: 'button', class: 'spunta', disabled: occupata, 'aria-label': 'Segna come fatta: ' + c.testo, title: 'Segna come fatta', onclick: function () { azione(c.id, 'fatta'); } }, icona(I_SPUNTA)),
+        el('button', { type: 'button', class: 'spunta', disabled: occupata, 'aria-label': 'Segna come fatto: ' + c.testo, title: 'Segna come fatto', onclick: function () { azione(c.id, 'fatta'); } }, icona(I_SPUNTA)),
         el('span', { class: 'testo', text: c.testo }),
         el('span', { class: 'sotto-riga' }, sotto));
-    });
-    if (!nodi.length) {
-      nodi.push(el('li', { class: 'vuoto-msg', text: statoDb === 'attesa' ? 'Carico la lista…' : 'Niente da fare. Aggiungi la prossima cosa qui sopra.' }));
     }
-    lista.replaceChildren.apply(lista, nodi);
+    function parte(titolo, lista) { return lista.length ? [el('li', { class: 'cose-titolo' }, titolo), lista.map(riga)] : null; }
+    var lista = $('cose-lista');
+    lista.replaceChildren();
+    if (m.aperte.length) metti(lista, [parte([faccina('🏃'), 'In corso'], inCorso), parte([faccina('📌'), 'Da fare'], libere)]);
+    else metti(lista, el('li', { class: 'vuoto-msg' }, statoDb === 'attesa' ? 'Carico i task…' : [faccina('🎉'), 'Tutto fatto.']));
 
-    var fatte = $('cose-fatte');
-    fatte.hidden = !m.fatte.length;
-    $('fatte-titolo').textContent = 'Fatte (' + m.fatte.length + ')';
+    $('cose-fatte').hidden = !m.fatte.length;
+    $('fatte-conta').textContent = String(m.fatte.length);
     var fl = $('fatte-lista');
     fl.replaceChildren.apply(fl, m.fatte.map(function (c) {
       return el('li', { class: 'cosa' },
         el('span', { class: 'testo', text: c.testo }),
-        el('span', { class: 'chi-quando', text: 'Fatta da ' + nomeDi(c.fatta.chi) + (c.fatta.quando ? ' · ' + fQuando.format(c.fatta.quando) : '') }),
+        el('span', { class: 'chi-quando', text: 'Fatto da ' + nomeDi(c.fatta.chi) + (c.fatta.quando ? ' · ' + fQuando.format(c.fatta.quando) : '') }),
         el('button', { type: 'button', class: 'btn sottile', disabled: !!inScrittura[c.id] || bloccato, onclick: function () { azione(c.id, 'riapri'); } }, 'Riapri'));
     }));
   }
@@ -452,20 +369,16 @@
   function gruppo(nome, voci, attuale, scegli) {
     return el('div', { class: 'gruppo', role: 'group', 'aria-label': nome }, voci.map(function (v) {
       return el('button', { type: 'button', 'data-val': String(v.id), 'aria-pressed': String(v.id) === String(attuale) ? 'true' : 'false', onclick: function () { scegli(v.id); } },
-        v.colore ? el('span', { class: 'punto', style: '--c:' + v.colore }) : null, v.nome);
+        v.logo ? logo(v.logo) : null, v.nome);
     }));
   }
   function costruisciFiltri() {
     var f = $('filtri');
     f.replaceChildren(
       gruppo('Periodo', PERIODI, ui.periodo, function (v) { ui.periodo = v; render(); }),
-      gruppo('Social', [{ id: 'tutti', nome: 'Tutti' }].concat(SOCIAL.map(function (s) { return { id: s.id, nome: s.nome, colore: coloreSocial(s.id) }; })), ui.social, function (v) { ui.social = v; render(); }),
+      gruppo('Social', [{ id: 'tutti', nome: 'Tutti' }].concat(SOCIAL.map(function (s) { return { id: s.id, nome: s.nome, logo: s.id }; })), ui.social, function (v) { ui.social = v; render(); }),
       gruppo('Misura', [{ id: 'giorno', nome: 'Al giorno' }, { id: 'totale', nome: 'Totale' }], ui.misura, function (v) { ui.misura = v; render(); })
     );
-    var leg = $('cal-legenda');
-    leg.replaceChildren.apply(leg, SOCIAL.map(function (s) {
-      return el('li', null, el('span', { class: 'tassello', style: '--c:' + coloreSocial(s.id) }), s.nome);
-    }));
   }
   function aggiornaFiltri() {
     var attuali = [ui.periodo, ui.social, ui.misura];
@@ -637,36 +550,26 @@
     return null;
   }
   function renderCanali(m) {
-    var cont = $('canali');
-    var socials = SOCIAL.filter(function (s) { return ui.social === 'tutti' || ui.social === s.id; });
-    var etPeriodo = ui.periodo ? ui.periodo + ' giorni' : null;
-    var corpi = socials.map(function (s) {
-      var canali = m.canali.filter(function (c) { return c.social === s.id; });
-      if (!canali.length) return null;
-      var nelP = canali.reduce(function (t, c) { return t + m.nelPeriodo(c.id); }, 0);
-      return el('tbody', null,
-        el('tr', { class: 'social' },
-          el('td', null, el('span', { class: 'nome-social' }, el('span', { class: 'tassello', style: '--c:' + coloreSocial(s.id) }), s.nome)),
-          etPeriodo ? el('td', { class: 'num', text: !canali.some(function (c) { return m.letto[c.id]; }) ? '–' : grande(nelP) }) : null, el('td', { class: 'num', text: !canali.some(function (c) { return m.letto[c.id]; }) ? '–' : grande(m.totSocial(s.id)) })),
-        canali.map(function (c) {
-          var aperto = c.stato !== 'da-aprire' && m.letto[c.id];
-          return [el('tr', { class: 'canale' },
-            el('td', null, el('span', { class: 'paese', text: PAESI[c.paese] || c.paese }), ' ', pillCanale(c)),
-            etPeriodo ? el('td', { class: 'num', text: aperto ? grande(m.nelPeriodo(c.id)) : '–' }) : null,
-            el('td', { class: 'num', text: aperto ? grande(m.totCanale(c.id)) : '–' })),
-            c.nome ? el('tr', { class: 'canale-nome' }, el('td', { colspan: etPeriodo ? '3' : '2', text: c.nome })) : null];
-        }),
-        el('tr', { class: 'fine-gruppo', 'aria-hidden': 'true' }, el('td', { colspan: etPeriodo ? '3' : '2' })));
-    }).filter(Boolean);
-    if (!corpi.length) { cont.replaceChildren(statoVuoto('Nessun canale ancora.')); return; }
-    var quote = null;
-    if (ui.social === 'tutti' && m.totale > 0) {
-      quote = el('div', { class: 'barra-quote', role: 'img', 'aria-label': 'Quota di visualizzazioni per social: ' + SOCIAL.map(function (s) { return s.nome + ' ' + Math.round(m.totSocial(s.id) / m.totale * 100) + '%'; }).join(', ') },
-        SOCIAL.map(function (s) { var q = m.totSocial(s.id); return q > 0 ? el('span', { style: '--c:' + coloreSocial(s.id) + ';flex:' + q + ' 1 0', title: s.nome + ': ' + grande(q) }) : null; }));
-    }
-    cont.replaceChildren(quote || '', el('table', { class: 'canali' },
-      el('thead', null, el('tr', null, el('th', { text: 'Canale' }), etPeriodo ? el('th', { class: 'num', text: etPeriodo }) : null, el('th', { class: 'num', text: 'Totale' }))),
-      corpi));
+    var cont = $('canali'), periodo = ui.periodo ? ui.periodo + ' giorni' : null;
+    var gruppi = SOCIAL.filter(function (s) { return ui.social === 'tutti' || ui.social === s.id; }).map(function (s) {
+      var canali = m.canali.filter(function (c) { return c.social === s.id; }), letti = canali.filter(function (c) { return m.letto[c.id]; });
+      return { s: s, canali: canali, letti: letti, tot: m.totSocial(s.id), nel: canali.reduce(function (t, c) { return t + m.nelPeriodo(c.id); }, 0) };
+    }).filter(function (g) { return g.canali.length; }).sort(function (a, b) { return b.tot - a.tot || a.s.pos - b.s.pos; });
+    if (!gruppi.length) { cont.replaceChildren(statoVuoto('Nessun canale ancora.')); return; }
+    var max = Math.max.apply(null, gruppi.map(function (g) { return g.tot; }).concat(1));
+    cont.replaceChildren(
+      el('div', { class: 'canali-testa' }, el('span', { text: 'Visualizzazioni' }), periodo ? el('span', { text: periodo }) : null, el('span', { text: 'Totale' })),
+      el('ul', { class: 'canali' + (periodo ? '' : ' senza-periodo') }, gruppi.map(function (g) {
+        return el('li', null,
+          el('div', { class: 'can-riga can-social' }, el('span', { class: 'can-nome' }, logo(g.s.id), g.s.nome),
+            periodo ? el('span', { class: 'num', text: g.letti.length ? grande(g.nel) : '–' }) : null, el('span', { class: 'num', text: g.letti.length ? grande(g.tot) : '–' })),
+          el('div', { class: 'can-barra', 'aria-hidden': 'true' }, el('i', { style: 'width:' + (g.tot / max * 100).toFixed(1) + '%;background:' + coloreSocial(g.s.id) })),
+          g.canali.map(function (c) {
+            var letto = c.stato !== 'da-aprire' && m.letto[c.id];
+            return el('div', { class: 'can-riga' }, el('span', { class: 'can-nome' }, paeseCon(c.paese), ' ', c.nome ? el('small', { text: c.nome }) : null, pillCanale(c)),
+              periodo ? el('span', { class: 'num', text: letto ? grande(m.nelPeriodo(c.id)) : '–' }) : null, el('span', { class: 'num', text: letto ? grande(m.totCanale(c.id)) : '–' }));
+          }));
+      })));
   }
 
   /* ================= video più visti ================= */
@@ -674,71 +577,84 @@
   function videoFiltrati(m) {
     var daGiorno = ui.periodo && m.giorni.length ? m.giorni[m.da] : (ui.periodo ? piuGiorni(m.oggi, -ui.periodo + 1) : null);
     return m.pubblicati.filter(function (p) {
-      return p.viste != null && (ui.social === 'tutti' || p.social === ui.social) && (!daGiorno || p.giorno >= daGiorno);
+      return p.viste > 0 && (ui.social === 'tutti' || p.social === ui.social) && (!daGiorno || p.giorno >= daGiorno);
     }).sort(function (a, b) { return b.viste - a.viste; });
   }
   function renderTop(m) {
-    var lista = videoFiltrati(m);
-    $('top-titolo').textContent = 'Video più visti' + (ui.social === 'tutti' ? '' : ' su ' + SOCIAL_ID[ui.social].nome) + (ui.periodo ? ', usciti negli ultimi ' + ui.periodo + ' giorni' : '');
-    var c = $('top');
-    if (!lista.length) { c.replaceChildren(el('li', { class: 'vuoto-msg', style: 'grid-column:1/-1;display:flex' }, 'Nessun video con visualizzazioni in questo periodo.')); return; }
-    c.replaceChildren.apply(c, lista.slice(0, 6).map(function (p, i) {
+    var lista = videoFiltrati(m), c = $('top');
+    $('top-titolo').textContent = 'Video più visti' + (ui.social === 'tutti' ? '' : ' su ' + SOCIAL_ID[ui.social].nome);
+    if (!lista.length) { c.replaceChildren(el('li', { class: 'vuoto-msg' }, 'Nessun video con visualizzazioni in questo periodo.')); return; }
+    c.replaceChildren.apply(c, lista.slice(0, 8).map(function (p, i) {
+      var v = p.video && window.App.video().filter(function (x) { return x.id === p.video; })[0], img = null;
+      if (v) { img = el('img', { alt: '' }); window.App.copertina(img, v); }
       return el('li', null,
-        el('span', { class: 'pos', text: String(i + 1) }),
-        el('span', { class: 'titolo', text: p.titolo }),
-        el('span', { class: 'viste', text: grande(p.viste) }),
-        el('span', { class: 'meta' },
-          el('span', { class: 'dove' }, el('span', { class: 'punto', style: '--c:' + coloreSocial(p.social) }), dovePost(p, false)),
-          el('span', { text: fGiorno.format(dataDi(p.giorno)) }),
-          p.link ? el('a', { href: p.link, target: '_blank', rel: 'noopener', text: 'Apri' }) : null),
-        el('span', { class: 'unita', text: 'visualizzazioni' }));
+        el('span', { class: 'pos' }, i < 3 ? faccina(['🥇', '🥈', '🥉'][i]) : String(i + 1)),
+        el('span', { class: 'top-foto' }, img, p.social ? logo(p.social) : null),
+        el('span', { class: 'top-testo' }, el('b', { text: v ? v.titolo : p.titolo }),
+          el('span', { text: dovePost(p) + ' · ' + fGiorno.format(dataDi(p.giorno)) }),
+          p.link ? el('a', { href: p.link, target: '_blank', rel: 'noopener noreferrer', text: 'Apri' }) : null),
+        el('span', { class: 'viste' }, el('b', { text: grande(p.viste) }), el('span', { text: 'visualizzazioni' })));
     }));
   }
 
-  /* ================= soldi ================= */
+  /* ================= cassa ================= */
 
+  function fraGiorni(m, k) {
+    var n = Math.round((dataDi(k) - dataDi(m.oggi)) / 86400000);
+    return n < 0 ? 'scaduto' : n === 0 ? 'oggi' : n === 1 ? 'domani' : 'tra ' + n + ' giorni';
+  }
   function renderSoldi(m) {
+    var resto = m.incassato - m.speso, quota = m.incassato > 0 ? Math.max(0, Math.min(100, resto / m.incassato * 100)) : 0;
+    var spese = m.soldi.filter(function (s) { return s.tipo === 'spesa'; }), rinnovi = spese.filter(function (s) { return s.rinnova; });
+    var alMese = rinnovi.reduce(function (t, s) { return t + s.importo; }, 0);
+
+    $('cassa-capo').replaceChildren(
+      el('span', { class: 'etichetta' }, 'In cassa'),
+      el('span', { class: 'numero' }, el('span', { class: 'valore', text: fEuro.format(resto) }), faccina('💶')),
+      el('div', { class: 'cassa-barra', role: 'img', 'aria-label': 'Resta il ' + Math.round(quota) + '% di quanto incassato' }, el('i', { style: 'width:' + quota.toFixed(1) + '%' })),
+      el('div', { class: 'cassa-due' },
+        el('span', null, faccina('📥'), el('span', null, 'Incassato', el('b', { class: 'entra', text: fEuro.format(m.incassato) }))),
+        el('span', null, faccina('📤'), el('span', null, 'Speso', el('b', { text: fEuro.format(m.speso) })))));
+
     $('soldi-numeri').replaceChildren(
-      tessera('Incassato', fEuro.format(m.incassato), m.anticipo ? 'anticipo' : 'niente ancora'),
-      tessera('Speso', fEuro.format(m.speso), m.rimborsabile ? fEuro.format(m.rimborsabile) + ' da rimettere in fattura' : 'dai soldi in comune'),
-      tessera('In cassa', fEuro.format(m.incassato - m.speso), 'incassato meno speso'),
-      tessera('Ancora da incassare', m.senzaNumeri ? '–' : fEuro.format(m.daIncassare), m.senzaNumeri ? 'in attesa delle visualizzazioni' : 'maturato ' + fEuro.format(m.maturato) + ', tolto l\'anticipo')
-    );
-    function riga(classe, data, cosa, nota, stato, importo, entra, chiPaga, scad) {
-      return el('tr', { class: classe || null },
-        el('td', { class: 'data', text: data }),
-        el('td', { class: 'cosa-cella' }, cosa, nota ? el('span', { class: 'nota-riga', text: nota }) : null),
-        el('td', { class: 'stato' }, stato),
-        el('td', { class: 'num importo' + (entra && importo != null ? ' entra' : '') }, importo == null ? '–' : (entra ? '+' : '−') + fEuro.format(importo)),
-        el('td', { class: 'chi', 'data-et': entra ? 'Ricevuto da' : 'Pagato da', text: chiPaga || '' }),
-        el('td', { class: 'scad', 'data-et': 'Scade', text: scad || '' }));
-    }
-    var righe = m.soldi.map(function (s) {
-      var entra = s.tipo === 'entrata';
-      return riga(null, s.data ? fGiornoAnno.format(dataDi(s.data)) : (s.dataTesto || '–'), s.cosa, s.nota,
-        entra ? pill('bene', 'Incassato', I_SPUNTA) : pill('', 'Pagato'), s.importo, entra, s.chi, s.scadenza ? fGiornoAnno.format(dataDi(s.scadenza)) : '');
-    });
-    var previste = m.canali.filter(function (c) { return m.contano.indexOf(c.social) >= 0 && c.stato !== 'da-aprire'; }).map(function (c) {
-      var v = m.totCanale(c.id), senza = !m.letto[c.id];
-      return riga('previsto', 'a oggi', 'Visualizzazioni ' + SOCIAL_ID[c.social].nome + ' ' + (PAESI[c.paese] || c.paese),
-        senza ? 'visualizzazioni non ancora lette' : grande(v) + ' visualizzazioni a ' + fEuro.format(m.cpm) + ' ogni 1.000', pill('avv', 'Previsto', I_OROLOGIO), senza ? null : v * m.cpm / 1000, true, '', '');
-    });
-    function totale(classe, etichetta, valore) {
-      return el('tr', { class: classe || null }, el('td', { class: 'riemp' }), el('td', { class: 'cosa-cella', text: etichetta }), el('td', { class: 'riemp' }),
-        el('td', { class: 'num importo', text: valore }), el('td', { class: 'riemp' }), el('td', { class: 'riemp' }));
-    }
-    var t = $('soldi-tabella');
-    t.replaceChildren(
-      el('thead', null, el('tr', null, el('th', { text: 'Data' }), el('th', { text: 'Cosa' }), el('th', { text: 'Stato' }),
-        el('th', { class: 'num', text: 'Importo' }), el('th', { text: 'Chi' }), el('th', { text: 'Scadenza' }))),
-      el('tbody', null, righe.length || previste.length ? [righe, previste] : el('tr', null, el('td', { colspan: '6', class: 'cosa-cella', text: 'Nessun movimento ancora.' }))),
-      el('tfoot', null,
-        totale(null, 'Guadagno previsto dalle visualizzazioni', m.senzaNumeri ? '–' : fEuro.format(m.maturato)),
-        totale(null, 'Anticipo già incassato, da scalare', '−' + fEuro.format(m.anticipo)),
-        totale('forte', 'Ancora da incassare', m.senzaNumeri ? '–' : fEuro.format(m.daIncassare))));
-    $('soldi-nota').textContent = 'Il guadagno previsto è una stima: conta tutte le visualizzazioni di ' +
-      m.contano.map(function (s) { return SOCIAL_ID[s].nome; }).join(' e ') + ' a ' + fEuro.format(m.cpm) +
-      ' ogni 1.000. Vengono pagate solo quelle dei paesi concordati, quindi la cifra vera può essere più bassa.';
+      tessera({ nome: 'Guadagno maturato', valore: m.senzaNumeri ? '–' : fEuro.format(m.maturato), segno: faccina('💰'), sotto: loghi(m.contano.slice().sort()) }),
+      tessera({ nome: 'Ancora da incassare', valore: m.senzaNumeri ? '–' : fEuro.format(m.daIncassare), segno: faccina('⏳'), sotto: 'tolto l\'anticipo' }),
+      tessera({ nome: 'Da fatturare a Wilgo', valore: fEuro.format(m.rimborsabile), segno: faccina('🧾'), sotto: 'spese da farsi ridare' }),
+      tessera({ nome: 'Abbonamenti al mese', valore: fEuro.format(alMese), segno: faccina('🔁'), sotto: rinnovi.length + ' rinnovi automatici' }));
+
+    var scadenze = spese.filter(function (s) { return s.scadenza && s.scadenza >= m.oggi; }).sort(function (a, b) { return a.scadenza < b.scadenza ? -1 : a.scadenza > b.scadenza ? 1 : b.importo - a.importo; });
+    var sc = $('cassa-scadenze');
+    sc.replaceChildren.apply(sc, scadenze.length ? scadenze.map(function (s) {
+      return el('li', null, el('span', { class: 'foglietto', 'aria-hidden': 'true' }, el('b', { text: String(+s.scadenza.slice(8)) }), fMeseCorto.format(dataDi(s.scadenza))),
+        el('span', { class: 'mov-testo' }, el('b', { text: s.cosa }), el('span', { text: (s.rinnova ? 'Si rinnova da solo' : 'Scade, non si rinnova') + ' · ' + fraGiorni(m, s.scadenza) })),
+        el('span', { class: 'mov-soldi', text: s.rinnova ? '−' + fEuro.format(s.importo) : '' }));
+    }) : [el('li', { class: 'vuoto-msg' }, 'Nessuna scadenza in arrivo.')]);
+
+    var voci = {}, ordine = [];
+    spese.forEach(function (s) { var k = s.voce || s.cosa; if (!voci[k]) { voci[k] = { nome: k, emoji: s.emoji, tot: 0 }; ordine.push(voci[k]); } voci[k].tot += s.importo; });
+    ordine.sort(function (a, b) { return b.tot - a.tot; });
+    var vo = $('cassa-voci');
+    vo.replaceChildren.apply(vo, ordine.map(function (x) {
+      return el('li', null, faccina(x.emoji || '💸'), el('span', { class: 'voce-corpo' }, el('span', { class: 'voce-riga' }, el('b', { text: x.nome }), el('span', { text: fEuro.format(x.tot) })),
+        el('span', { class: 'can-barra', 'aria-hidden': 'true' }, el('i', { style: 'width:' + (x.tot / ordine[0].tot * 100).toFixed(1) + '%' }))));
+    }));
+
+    $('mov-conta').textContent = String(m.soldi.length);
+    var mo = $('soldi-movimenti');
+    mo.replaceChildren.apply(mo, m.soldi.length ? m.soldi.map(function (s) {
+      var entra = s.tipo === 'entrata', quando = s.data ? fGiornoAnno.format(dataDi(s.data)) : s.dataTesto;
+      return el('li', null, el('span', { class: 'tondo-emoji' + (entra ? ' entra' : '') }, faccina(s.emoji || (entra ? '📥' : '💸'))),
+        el('span', { class: 'mov-testo' }, el('b', { text: s.cosa }), el('span', { text: [quando, (entra ? 'ricevuto da ' : 'pagato da ') + s.chi].filter(Boolean).join(' · ') }),
+          s.nota ? el('span', { text: s.nota }) : null, s.rimborsabile ? pill('avv', '🧾 In fattura a Wilgo') : null),
+        el('span', { class: 'mov-soldi' + (entra ? ' entra' : ''), text: (entra ? '+' : '−') + fEuro.format(s.importo) }));
+    }) : [el('li', { class: 'vuoto-msg' }, 'Nessun movimento ancora.')]);
+
+    var pr = $('cassa-previsto'), contano = m.canali.filter(function (c) { return m.contano.indexOf(c.social) >= 0 && c.stato !== 'da-aprire'; });
+    pr.replaceChildren.apply(pr, contano.map(function (c) {
+      var v = m.totCanale(c.id), letto = m.letto[c.id];
+      return el('li', null, logo(c.social, 'grande'), el('span', { class: 'mov-testo' }, el('b', null, SOCIAL_ID[c.social].nome + ' ', PAESI[c.paese] || c.paese), el('span', { text: letto ? grande(v) + ' visualizzazioni' : 'non ancora lette' })),
+        el('span', { class: 'mov-soldi entra', text: letto ? '+' + fEuro.format(v * m.cpm / 1000) : '–' }));
+    }).concat([el('li', { class: 'totale' }, el('span', { class: 'mov-testo' }, el('b', { text: 'Maturato in tutto' }), el('span', { text: fEuro.format(m.cpm) + ' ogni 1.000 visualizzazioni' })), el('span', { class: 'mov-soldi', text: m.senzaNumeri ? '–' : fEuro.format(m.maturato) }))]));
   }
 
   /* ================= impostazioni e "chi sei" ================= */
@@ -752,7 +668,7 @@
     bottoniChi($('imp-chi'), function (id) { impostaChi(id); });
     $('entra-esito').textContent = msgEntra;
     $('entra-btn').disabled = !!inScrittura.entra || statoDb !== 'pronto';
-    $('piede').textContent = 'Gli orari sono in ora italiana. Le visualizzazioni si aggiornano ogni ora. Quelle di TikTok non si leggono ancora: al loro posto c\'è un trattino.';
+    $('piede').textContent = 'Gli orari sono in ora italiana. Le visualizzazioni si aggiornano ogni ora, quelle di TikTok una volta al giorno.';
   }
   function impostaChi(id) {
     chi = id; scrivi('wilgo.chi', id);
@@ -780,7 +696,6 @@
     var m = modello(reale);
     renderTesta(m);
     renderKpi(m);
-    renderCalendario(m);
     renderCose(m);
     aggiornaFiltri();
     renderGrafico(m);
@@ -876,33 +791,14 @@
 
   /* ================= avvio ================= */
 
-  function avvia(salvato) {
-    if (salvato && salvato.ui && typeof salvato.ui === 'object') {
-      ['periodo', 'social', 'misura', 'mese', 'giorno', 'bozza', 'fatteAperte'].forEach(function (k) { if (salvato.ui[k] != null) ui[k] = salvato.ui[k]; });
-      if (ui.social !== 'tutti' && !SOCIAL_ID[ui.social]) ui.social = 'tutti';
-      if ([7, 30, 90, 0].indexOf(ui.periodo) < 0) ui.periodo = 30;
-      if (ui.misura !== 'totale') ui.misura = 'giorno';
-      if (!/^\d{4}-\d{2}$/.test(ui.mese || '')) ui.mese = null;
-      if (!eChiave(ui.giorno)) ui.giorno = null;
-    }
+  function avvia() {
     costruisciFiltri();
     var campo = $('cosa-testo');
-    campo.value = testo(ui.bozza, 200);
-    $('cose-fatte').open = !!ui.fatteAperte;
 
     $('cose-nuova').addEventListener('submit', function (e) {
       e.preventDefault();
       var t = campo.value.trim();
       if (t) aggiungiCosa(t.slice(0, 200));
-    });
-    $('cal-prima').addEventListener('click', function () { spostaMese(-1); });
-    $('cal-dopo').addEventListener('click', function () { spostaMese(1); });
-    $('cal-oggi').addEventListener('click', function () { var o = chiaveDi(new Date()); ui.mese = o.slice(0, 7); ui.giorno = o; render(); });
-    $('cal-griglia').addEventListener('click', function (e) {
-      var b = e.target.closest ? e.target.closest('[data-giorno]') : null;
-      if (!b) return;
-      ui.giorno = b.getAttribute('data-giorno');
-      render();
     });
     $('btn-chi').addEventListener('click', function () { dopoChi = null; apriChi(); });
     $('chi-chiudi').addEventListener('click', function () { dopoChi = null; $('chi-sei').close(); });
@@ -920,15 +816,17 @@
     $('entra-form').addEventListener('submit', function (e) { e.preventDefault(); faiEntrare($('entra-codice').value); });
 
   }
-  var NOMI_VISTE = { analitiche: 'Analitiche', agenda: 'Agenda', soldi: 'Soldi', impostazioni: 'Impostazioni' };
+  var NOMI_VISTE = { analitiche: 'Analitiche', task: 'Task', cassa: 'Cassa', impostazioni: 'Impostazioni' };
   // Mostra una sola sezione alla volta.
   function mostra(vista) {
     $('cruscotto-titolo').textContent = NOMI_VISTE[vista];
+    $('aggiornata').hidden = vista === 'task' || vista === 'impostazioni';
+    $('piede').hidden = vista !== 'analitiche';
     Array.prototype.forEach.call(document.querySelectorAll('#cruscotto [data-vista]'), function (n) { n.hidden = n.getAttribute('data-vista') !== vista; });
     $('btn-imp').setAttribute('aria-pressed', vista === 'impostazioni' ? 'true' : 'false');
     render();
   }
   window.Cruscotto = { entra: entra, mostra: mostra, esci: chiudi };
 
-  avvia({});
+  avvia();
 })();
