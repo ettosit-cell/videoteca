@@ -246,18 +246,9 @@
       sv('svg', { viewBox: '0 0 24 24', 'aria-hidden': 'true' }, sv('path', { d: window.ICONE[id] })));
   }
   function loghi(ids) { return el('div', { class: 'loghi' }, ids.map(function (id) { return logo(id); })); }
-  // La spunta blu smerlata, come quella dei profili verificati di Instagram.
-  function smerlo() {
-    var n = 12, p = [];
-    for (var i = 0; i <= n; i++) { var a = i / n * 2 * Math.PI; p.push((12 + 9.9 * Math.sin(a)).toFixed(2) + ' ' + (12 - 9.9 * Math.cos(a)).toFixed(2)); }
-    return 'M' + p[0] + p.slice(1).map(function (x) { return 'A2.9 2.9 0 0 1 ' + x; }).join('') + 'Z';
-  }
-  function spuntaBlu() {
-    return el('span', { class: 'segno-spunta', 'aria-hidden': 'true' }, sv('svg', { viewBox: '0 0 24 24' }, sv('path', { class: 'fondo', d: smerlo() }), sv('path', { class: 'tratto-bianco', d: 'M7.6 12.4l3 3 5.9-6.2' })));
-  }
-  function orologio() {
-    return el('span', { class: 'segno-orologio', 'aria-hidden': 'true' }, sv('svg', { viewBox: '0 0 24 24' }, sv('circle', { cx: 12, cy: 12, r: 7.2 }), sv('path', { d: 'M12 8v4.2l2.7 1.7' })));
-  }
+  // Segni a tratto, come le icone di Instagram: spunta verde semplice e orologio nero.
+  function spunta() { return sv('svg', { class: 'segno-tratto verde', viewBox: '0 0 24 24', 'aria-hidden': 'true' }, sv('path', { d: 'M4.5 12.8l5 5L19.8 7' })); }
+  function orologio() { return sv('svg', { class: 'segno-tratto', viewBox: '0 0 24 24', 'aria-hidden': 'true' }, sv('circle', { cx: 12, cy: 12, r: 9 }), sv('path', { d: 'M12 6.8V12l3.4 2.1' })); }
   function faccina(e) { return el('span', { class: 'faccina', 'aria-hidden': 'true', text: e }); }
   var BANDIERE = { FR: '🇫🇷', US: '🇺🇸' };
   function paeseCon(p) { return [faccina(BANDIERE[p] || '🌍'), PAESI[p] || p]; }
@@ -276,7 +267,7 @@
       tessera({ nome: 'Visualizzazioni totali', valore: m.senzaNumeri ? '–' : grande(m.totale), larga: true, sotto: loghi(['instagram', 'tiktok', 'youtube', 'snapchat', 'facebook']) }),
       tessera({ nome: 'Visualizzazioni che contano', valore: m.senzaNumeri ? '–' : grande(m.totContano), sotto: loghi(m.contano.slice().sort()) }),
       tessera({ nome: 'Guadagno maturato', valore: m.senzaNumeri ? '–' : fEuro.format(m.maturato), segno: faccina('💰') }),
-      tessera({ nome: 'Video pubblicati', valore: fNum.format(m.pubblicati.length), segno: spuntaBlu() }),
+      tessera({ nome: 'Video pubblicati', valore: fNum.format(m.pubblicati.length), segno: spunta() }),
       tessera({ nome: 'Video in programma', valore: fNum.format(m.inProgramma.length), segno: orologio() })
     );
   }

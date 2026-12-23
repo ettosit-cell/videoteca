@@ -149,13 +149,9 @@
 .c-logo.c-youtube { background: #f00; }
 .c-logo.c-snapchat { background: #fffc00; color: #000; }
 .c-logo.c-facebook { background: #1877f2; }
+.c-segno-tratto { flex: none; width: 32px; height: 32px; fill: none; stroke: var(--inchiostro); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.c-segno-tratto.c-verde { stroke: #15803d; stroke-width: 3; }
 .c-loghi { display: flex; gap: 6px; margin-top: 4px; }
-.c-segno-spunta, .c-segno-orologio { flex: none; width: 34px; height: 34px; display: grid; place-items: center; }
-.c-segno-spunta svg { width: 34px; height: 34px; }
-.c-segno-spunta .c-fondo { fill: #0095f6; }
-.c-segno-spunta .c-tratto-bianco { fill: none; stroke: #fff; stroke-width: 2.1; stroke-linecap: round; stroke-linejoin: round; }
-.c-segno-orologio { width: 32px; height: 32px; border-radius: 50%; background: linear-gradient(45deg, #f9a13b, #ee3d68 48%, #b330b5 78%, #7a45ee); }
-.c-segno-orologio svg { width: 26px; height: 26px; fill: none; stroke: #fff; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 
 /* ---- tessere dei numeri ---- */
 .c-kpi { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
