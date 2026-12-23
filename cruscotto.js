@@ -267,13 +267,24 @@
       el('span', { class: 'numero' }, el('span', { class: 'valore', text: o.valore }), o.segno || null),
       o.sotto ? (typeof o.sotto === 'string' ? el('span', { class: 'dett', text: o.sotto }) : o.sotto) : null);
   }
+  // Quanti video diversi ci sono in una lista di uscite: lo stesso video su cinque social vale uno, e l'inglese e il suo francese pure.
+  function videoDiversi(lista) {
+    var di = {}, visti = {};
+    window.App.video().forEach(function (v) { if (v.versioneDi) di[v.id] = v.versioneDi; });
+    lista.forEach(function (p) { visti[p.video ? di[p.video] || p.video : p.id] = true; });
+    return Object.keys(visti).length;
+  }
+  var TUTTI = ['instagram', 'tiktok', 'youtube', 'snapchat', 'facebook'];
   function renderKpi(m) {
+    var perSocial = TUTTI.map(function (id) { return { id: id, n: m.pubblicati.filter(function (p) { return p.social === id; }).length }; }).filter(function (x) { return x.n; });
     $('panoramica').replaceChildren(
-      tessera({ nome: 'Visualizzazioni totali', valore: m.senzaNumeri ? '–' : grande(m.totale), larga: true, sotto: loghi(['instagram', 'tiktok', 'youtube', 'snapchat', 'facebook']) }),
+      tessera({ nome: 'Visualizzazioni totali', valore: m.senzaNumeri ? '–' : grande(m.totale), larga: true, sotto: loghi(TUTTI) }),
       tessera({ nome: 'Visualizzazioni che contano', valore: m.senzaNumeri ? '–' : grande(m.totContano), sotto: loghi(m.contano.slice().sort()) }),
       tessera({ nome: 'Guadagno maturato', valore: m.senzaNumeri ? '–' : fEuro.format(m.maturato), segno: sacchetto() }),
-      tessera({ nome: 'Video pubblicati', valore: fNum.format(m.pubblicati.length), segno: spunta() }),
-      tessera({ nome: 'Video in programma', valore: fNum.format(m.inProgramma.length), segno: orologio() })
+      tessera({ nome: 'Video pubblicati', valore: fNum.format(videoDiversi(m.pubblicati)), segno: spunta() }),
+      tessera({ nome: 'Video in programma', valore: fNum.format(videoDiversi(m.inProgramma)), segno: orologio() }),
+      tessera({ nome: 'Pubblicazioni complessive', valore: fNum.format(m.pubblicati.length), larga: true,
+        sotto: perSocial.length ? el('div', { class: 'loghi con-numeri' }, perSocial.map(function (x) { return el('span', null, logo(x.id), fNum.format(x.n)); })) : null })
     );
   }
   function dovePost(p) { return p.canale ? SOCIAL_ID[p.social].nome + ' ' + (PAESI[p.canale.paese] || p.canale.paese) : 'Canale sconosciuto'; }

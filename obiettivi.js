@@ -76,10 +76,10 @@
     testa.append(sceltaGiorno(dati.posti.map(p => p.giorno), giorno, nomeGiorno, g => { giorno = g; disegna(); }));
 
     const conto = nodo('section', 'ob-conto'), cifra = nodo('p', 'ob-cifra'), barra = nodo('div', 'ob-barra'), voci = nodo('ul', 'ob-voci');
-    cifra.append(nodo('b', '', usciti.length), ` di ${l.length} ${giorno === dati.oggi ? 'pubblicati oggi' : giorno < dati.oggi ? 'pubblicati' : 'da pubblicare'}`);
-    barra.setAttribute('role', 'img'); barra.setAttribute('aria-label', `${usciti.length} pubblicati, ${dentro.length} programmati, ${vuoti.length} da riempire`);
+    cifra.append(nodo('b', '', usciti.length), ` di ${l.length} pubblicazioni${giorno === dati.oggi ? ' di oggi' : ''}`);
+    barra.setAttribute('role', 'img'); barra.setAttribute('aria-label', `${usciti.length} fatte, ${dentro.length} programmate, ${vuoti.length} da riempire`);
     for (const p of [...usciti, ...dentro, ...errori, ...vuoti]) barra.append(nodo('i', p.stato));
-    for (const [c, n, t] of [['pubblicato', usciti.length, 'pubblicati'], ['programmato', dentro.length, 'programmati'], ['errore', errori.length, errori.length === 1 ? 'non riuscito' : 'non riusciti'], ['libero', vuoti.length, 'da riempire']]) {
+    for (const [c, n, t] of [['pubblicato', usciti.length, usciti.length === 1 ? 'fatta' : 'fatte'], ['programmato', dentro.length, dentro.length === 1 ? 'programmata' : 'programmate'], ['errore', errori.length, errori.length === 1 ? 'non riuscita' : 'non riuscite'], ['libero', vuoti.length, 'da riempire']]) {
       if (!n && c === 'errore') continue;
       const v = nodo('li', c); v.append(nodo('b', '', n), ' ' + t); voci.append(v);
     }

@@ -104,8 +104,9 @@
   .ob-testa { margin-inline: -32px; padding-inline: 32px; }
   .cruscotto { padding-inline: 32px; }
   .cruscotto > .c-testa { margin-inline: -32px; padding-inline: 32px; }
-  #panoramica.c-kpi { grid-template-columns: 1.5fr repeat(4, minmax(0, 1fr)); }
-  #panoramica .c-larga { grid-column: auto; }
+  #panoramica .c-larga { grid-column: span 2; }
+  #panoramica .c-larga:last-child { order: -1; }
+  #panoramica .c-larga:first-child { order: -2; }
 
   /* cassa e task su due colonne */
   .cruscotto .c-cassa { max-width: none; margin: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; align-items: start; }

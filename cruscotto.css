@@ -149,6 +149,8 @@
 .c-logo.c-youtube { background: #f00; }
 .c-logo.c-snapchat { background: #fffc00; color: #000; }
 .c-logo.c-facebook { background: #1877f2; }
+.cruscotto .c-con-numeri { flex-wrap: wrap; gap: 6px 14px; }
+.c-con-numeri > span { display: inline-flex; align-items: center; gap: 6px; font-weight: 700; font-variant-numeric: tabular-nums; }
 .c-segno-tratto { flex: none; width: 32px; height: 32px; fill: none; stroke: var(--inchiostro); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 .c-segno-tratto .c-fine { stroke-width: 1.5; }
 .c-segno-tratto.c-verde { stroke: #15803d; stroke-width: 3; }
