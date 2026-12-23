@@ -1,0 +1,37 @@
+/* Commenti ai video: il tasto sotto le stelle e il foglio con i commenti scritti e a voce. */
+.sotto .commenti-btn { display: flex; align-items: center; justify-content: center; gap: 8px; width: 100%; min-height: 40px; margin: 2px 0 4px; border-radius: 12px; background: rgba(255, 255, 255, .2); color: #fff; font-size: 14px; font-weight: 600; }
+.commenti-btn svg, .cm-mic svg { width: 19px; height: 19px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.foglio-corpo:has(.cm-scrivi) { min-height: 72%; }
+.cm-scrivi { margin: 2px 0 16px; }
+.cm-scrivi textarea { display: block; width: 100%; min-height: 84px; padding: 10px 12px; border: 1px solid #cfd5dc; border-radius: 12px; background: #fff; color: var(--inchiostro); font: inherit; font-size: 16px; line-height: 1.35; resize: vertical; }
+.cm-scrivi textarea:focus { outline: 2px solid var(--accento); outline-offset: -1px; }
+.cm-tasti { display: flex; gap: 8px; margin-top: 8px; }
+.cm-mic, .cm-invia { flex: 1; min-height: 46px; border-radius: 12px; font-size: 15px; font-weight: 700; }
+.cm-mic { display: flex; align-items: center; justify-content: center; gap: 8px; background: #eef1f5; color: var(--inchiostro); }
+.cm-invia { background: var(--accento); color: #fff; }
+.cm-invia:disabled { opacity: .4; cursor: default; }
+.cm-voce:empty { display: none; }
+.cm-voce { display: flex; align-items: center; gap: 10px; margin-top: 8px; padding: 8px 12px; border-radius: 12px; background: #eef1f5; }
+.cm-voce.registra { background: #fdecec; }
+.cm-punto { flex: none; width: 11px; height: 11px; border-radius: 50%; background: #dc2626; animation: cm-batte 1s ease-in-out infinite; }
+@keyframes cm-batte { 50% { opacity: .25; } }
+.cm-onda { flex: 1; min-width: 0; font-size: 14px; font-weight: 600; }
+.cm-tempo { flex: none; font-size: 13px; color: var(--soffuso); font-variant-numeric: tabular-nums; }
+.cm-ferma { flex: none; min-height: 36px; padding: 0 16px; border-radius: 18px; background: #dc2626; color: #fff; font-size: 14px; font-weight: 700; }
+.cm-play { flex: none; width: 38px; height: 38px; border-radius: 50%; background: var(--inchiostro); display: grid; place-items: center; }
+.cm-play svg { width: 15px; height: 15px; fill: #fff; }
+.cm-play svg:first-child { margin-left: 2px; }
+.cm-play svg + svg, .cm-play.suona svg:first-child { display: none; }
+.cm-play.suona svg + svg { display: block; }
+.cm-togli { flex: none; min-height: 32px; padding: 0 2px; color: var(--soffuso); font-size: 13px; text-decoration: underline; }
+.cm-lista { display: flex; flex-direction: column; gap: 10px; }
+.cm-vuoto { padding: 6px 0; color: var(--soffuso); }
+.cm-uno { padding: 10px 12px; border-radius: 14px; background: #f2f4f7; }
+.cm-uno.mio { background: #eaf1ff; }
+.cm-chi { display: flex; align-items: center; gap: 8px; min-height: 24px; font-size: 14px; }
+.cm-chi span { flex: 1; color: var(--soffuso); font-size: 12px; }
+.cm-testo { margin-top: 2px; white-space: pre-wrap; overflow-wrap: anywhere; }
+.cm-audio { display: flex; align-items: center; gap: 10px; margin-top: 6px; }
+.cm-trascr { margin-top: 6px; font-size: 14px; font-style: italic; color: #3b4652; overflow-wrap: anywhere; }
+@media (prefers-reduced-motion: reduce) { .cm-punto { animation: none; } }
+@media (min-width: 700px) { .foglio-corpo:has(.cm-scrivi) { min-height: 0; } .sotto .commenti-btn { min-height: 46px; font-size: 15px; } }

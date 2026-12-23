@@ -261,7 +261,7 @@
     if (g) rigaVoto.append(bottone('gemello', v.lingua === 'en' ? 'FR ✓ Guarda' : 'Guarda in inglese', () => apri([g], 0)));
     else rigaVoto.append(nodo('span', 'manca', v.lingua === 'en' ? 'Francese: non c\'è' : 'Inglese: non c\'è'));
     const [suoi, giudizi] = altriVoti(v);
-    resto.append(rigaVoto, suoi);
+    resto.append(rigaVoto, suoi, window.Commenti.bottone(v));
     if (pieno) resto.append(window.Obiettivi.bottone(v));
     if (v.nota) resto.append(nodo('p', 'nota', v.nota));
     const dove = nodo('div');
@@ -416,7 +416,7 @@
     if (cambia && $('porta').hidden) vai(parte);
   }
   window.App = { sono, APP, giorno: q => giorno(q, true), nodo, bottone, disegno, segno, copertina, apri, avvisa, vai, chiama: (n, c) => chiama(n, { p_chiave: chiave, ...c }), video: () => video, gemello, voto: id => voti[id] || 0,
-    leggi, scrivi, aggiorna: () => aggiorna(), STELLA };
+    leggi, scrivi, aggiorna: () => aggiorna(), STELLA, PERSONE };
   function applica(l) {
     const testo = JSON.stringify(l);
     if (testo === mostrato) return;
@@ -436,6 +436,7 @@
       mostra(true); applica(l);
       if (location.hash && (!iphone || navigator.standalone)) history.replaceState(null, '', location.pathname);
       leggiVoti().catch(() => {});
+      window.Commenti?.leggi().catch(() => {});
       chiama('videoteca_invita', { p_chiave: chiave }).then(si => { $('invita').hidden = !si; accessoPieno(!!si); }, () => {});
     } catch (e) {
       if (e.status === 403 && invito) { try { if (await accetta()) return aggiorna(); } catch { /* si prova col codice */ } }
