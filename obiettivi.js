@@ -153,7 +153,7 @@
     }
     function posto(x, s, pa) {
       const canale = `${s}-${pa}`, gia = giaSu(x, canale), liberi = dati.posti.filter(p => p.canale === canale && p.giorno === g && riempibile(p));
-      if ((x.nonSu || []).includes(s)) return [nodo('span', 'pr-no', 'qui non può uscire')];
+      if ((x.nonSu || []).includes(s)) return [nodo('span', 'pr-no', x.senzaTesto ? 'manca il testo del post' : 'qui non può uscire')];
       if (gia) {
         const fatto = gia.stato === 'pubblicato' || gia.stato === 'uscito', q = gia.uscito || gia.ora || gia.quando;
         return [nodo('span', fatto ? 'pr-gia' : 'pr-no', gia.stato === 'errore' ? 'non riuscito' : `${fatto ? 'uscito' : 'programmato'} ${q ? A().giorno(q) : ''}`)];
@@ -178,7 +178,8 @@
             return r;
           }));
           return sez;
-        }), nota ? nodo('p', 'pr-nota', nota) : '');
+        }), versioni.some(x => x.senzaTesto) ? nodo('p', 'pr-nota pr-manca', `A questo video manca ancora il testo del post: per questo non si può programmare. Scrivi a Claude in chat «prepara il ${versioni.find(x => x.senzaTesto).numero ? 'numero ' + versioni.find(x => x.senzaTesto).numero : 'video'}» e poi lo programmi da qui.`) : '',
+        nota ? nodo('p', 'pr-nota', nota) : '');
       const l = [...scelti.values()];
       vai.disabled = !l.length;
       vai.textContent = !l.length ? 'Scegli dove e a che ora' : l.length === 1 ? `Programma ${luogo(l[0])}, ${quando(l[0])}` : `Programma in ${l.length} posti`;

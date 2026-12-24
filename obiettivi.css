@@ -79,6 +79,7 @@
 .pr-gia, .pr-no { font-size: 13px; color: var(--soffuso); text-align: right; }
 .pr-gia { color: var(--verde); font-weight: 600; }
 .pr-nota { padding: 12px 0; font-size: 14px; color: var(--soffuso); }
+.pr-manca { margin-top: 10px; padding: 10px 12px; border-radius: 12px; background: #fff4e5; color: #7a4100; font-weight: 600; }
 .pr-piede { position: sticky; bottom: calc(-16px - var(--giu)); margin: 8px -16px calc(-16px - var(--giu)); padding: 10px 16px calc(16px + var(--giu)); background: var(--fondo); }
 .pr-vai { display: flex; align-items: center; justify-content: center; width: 100%; min-height: 48px; padding: 6px 12px; border-radius: 14px; background: var(--accento); color: #fff; font-size: 16px; font-weight: 700; text-decoration: none; text-align: center; }
 .pr-vai:disabled { background: #e4e8ed; color: #5b6672; cursor: default; }

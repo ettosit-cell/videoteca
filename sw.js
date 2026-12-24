@@ -1,5 +1,5 @@
 // Fa aprire l'app subito e anche senza rete. I video non passano di qui: li tiene app.js nella memoria del telefono.
-const NOME = 'videoteca-18';   // a ogni rilascio si alza, insieme ai ?v= di index.html: chi ha l'app aperta la rivede aggiornata
+const NOME = 'videoteca-19';   // a ogni rilascio si alza, insieme ai ?v= di index.html: chi ha l'app aperta la rivede aggiornata
 self.addEventListener('install', () => self.skipWaiting());
 self.addEventListener('activate', e => e.waitUntil((async () => {
   const vecchi = (await caches.keys()).filter(k => k !== NOME);
