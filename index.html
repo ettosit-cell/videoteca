@@ -14,11 +14,11 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" sizes="192x192" href="icona-192.png">
 <link rel="apple-touch-icon" href="icona-180.png">
-<link rel="stylesheet" href="stile.css?v=16">
-<link rel="stylesheet" href="cruscotto.css?v=16">
-<link rel="stylesheet" href="obiettivi.css?v=16">
-<link rel="stylesheet" href="commenti.css?v=16">
-<link rel="stylesheet" href="largo.css?v=16">
+<link rel="stylesheet" href="stile.css?v=17">
+<link rel="stylesheet" href="cruscotto.css?v=17">
+<link rel="stylesheet" href="obiettivi.css?v=17">
+<link rel="stylesheet" href="commenti.css?v=17">
+<link rel="stylesheet" href="largo.css?v=17">
 </head>
 <body>
 <main id="app" hidden>
@@ -86,6 +86,10 @@
         <div class="c-scorri" id="grafico-tabella-corpo"></div>
       </details>
     </div>
+    <details class="c-scheda c-tendina" id="scheda-paesi" open>
+      <summary><span class="c-faccina" aria-hidden="true">🌍</span><h3>Da quali paesi</h3><em id="paesi-quota" hidden></em><svg class="c-freccia" viewBox="0 0 20 20" aria-hidden="true"><path d="m5 8 5 5 5-5"/></svg></summary>
+      <div id="paesi"></div>
+    </details>
     <details class="c-scheda c-tendina" id="scheda-top">
       <summary><span class="c-faccina" aria-hidden="true">🔥</span><h3 id="top-titolo">Video più visti</h3><svg class="c-freccia" viewBox="0 0 20 20" aria-hidden="true"><path d="m5 8 5 5 5-5"/></svg></summary>
       <ol class="c-top" id="top"></ol>
@@ -116,7 +120,7 @@
   <details class="c-scheda c-tendina" id="scheda-previsto">
     <summary><span class="c-faccina" aria-hidden="true">📈</span><h3>Guadagno dalle visualizzazioni</h3><svg class="c-freccia" viewBox="0 0 20 20" aria-hidden="true"><path d="m5 8 5 5 5-5"/></svg></summary>
     <ul class="c-movimenti" id="cassa-previsto"></ul>
-    <p class="c-nota">È una stima: Wilgo paga solo le visualizzazioni dei Paesi concordati, quindi la cifra vera può essere più bassa.</p>
+    <p class="c-nota">Wilgo paga solo le visualizzazioni che arrivano da Francia e USA: la cifra vera è quella della stima per paese. I paesi sono in Analitiche.</p>
   </details>
 </section>
 
@@ -177,11 +181,11 @@
 </section>
 <div id="foglio" class="foglio" hidden><button type="button" class="foglio-fuori" aria-label="Chiudi"></button><section class="foglio-corpo" role="dialog" aria-modal="true" aria-labelledby="foglio-titolo"></section></div>
 <p id="avviso" class="avviso" role="status" hidden></p>
-<script src="config.js?v=16"></script>
-<script src="icone.js?v=16"></script>
-<script src="cruscotto.js?v=16"></script>
-<script src="obiettivi.js?v=16"></script>
-<script src="app.js?v=16"></script>
-<script src="commenti.js?v=16"></script>
+<script src="config.js?v=17"></script>
+<script src="icone.js?v=17"></script>
+<script src="cruscotto.js?v=17"></script>
+<script src="obiettivi.js?v=17"></script>
+<script src="app.js?v=17"></script>
+<script src="commenti.js?v=17"></script>
 </body>
 </html>

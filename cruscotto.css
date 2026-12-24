@@ -185,6 +185,26 @@
 .c-tendina[open] .c-freccia { transform: rotate(180deg); }
 .c-tendina > :not(summary) { padding: 0 16px 14px; }
 
+/* ---- paesi: da dove arrivano le visualizzazioni ---- */
+.c-tendina summary em[hidden] { display: none; }
+.c-paesi { display: grid; grid-template-columns: minmax(0, 1fr); gap: 18px 32px; }
+.c-paesi-colonna { display: flex; flex-direction: column; gap: 12px; min-width: 0; }
+.c-paesi-capo { display: flex; align-items: center; gap: 12px; }
+.c-paesi-capo b { flex: none; font-size: 40px; font-weight: 800; letter-spacing: -.02em; line-height: 1; font-variant-numeric: tabular-nums; }
+.c-paesi-capo span { color: var(--inchiostro-2); font-size: 14px; line-height: 1.35; }
+.c-paesi .c-kpi .c-valore { font-size: 22px; }
+.c-paesi-titolo { margin-top: 2px; font-size: 13px; font-weight: 600; color: var(--inchiostro-2); }
+.c-paesi-lista { display: flex; flex-direction: column; gap: 10px; }
+.c-paesi-lista li { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 5px 10px; align-items: center; font-size: 14.5px; }
+.c-paesi-nome { display: flex; align-items: center; gap: 8px; min-width: 0; }
+.c-paesi-nome .c-faccina { flex: none; width: 22px; text-align: center; font-size: 17px; }
+.c-paesi-val { font-weight: 700; font-variant-numeric: tabular-nums; }
+.c-paesi-barra { grid-column: 1 / -1; display: block; height: 8px; border-radius: 4px; background: #eef1f5; overflow: hidden; }
+.c-paesi-barra i { display: block; height: 100%; min-width: 3px; border-radius: 4px; background: #8a92a6; }
+.c-paese-conta .c-paesi-barra i { background: var(--accento); }
+.c-paese-conta .c-paesi-nome { font-weight: 700; }
+@media (min-width: 900px) { #scheda-paesi { grid-column: 1 / -1; } .c-paesi { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+
 /* ---- video più visti ---- */
 .c-top li { display: flex; align-items: center; gap: 12px; padding: 10px 0; border-top: 1px solid var(--riga); }
 .c-top li:first-child { border-top: 0; padding-top: 2px; }

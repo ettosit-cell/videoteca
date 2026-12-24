@@ -17,6 +17,8 @@
   var SOCIAL_ID = {};
   SOCIAL.forEach(function (s, i) { s.pos = i; SOCIAL_ID[s.id] = s; });
   var PAESI = { FR: 'Francia', US: 'USA' };
+  var PAESI_CHE_CONTANO = ['FR', 'US'];   // Wilgo paga solo le visualizzazioni che arrivano da qui
+  var SOGLIA_FOLLOWER = 100;              // sotto, Instagram non dice da quali paesi arriva il pubblico di un profilo
   var PERSONE = [{ id: 'etto', nome: 'Etto' }, { id: 'matteo', nome: 'Matteo' }, { id: 'squatto', nome: 'Squatto' }];
   var NOMI = { etto: 'Etto', matteo: 'Matteo', squatto: 'Squatto', claude: 'Claude' };
   var PERIODI = [{ id: 7, nome: '7 giorni' }, { id: 30, nome: '30 giorni' }, { id: 90, nome: '90 giorni' }, { id: 0, nome: 'Tutto' }];
@@ -33,6 +35,11 @@
   var fGiornoAnno = new Intl.DateTimeFormat('it-IT', { timeZone: 'UTC', day: 'numeric', month: 'short', year: 'numeric' });
   var fGiornoLungo = new Intl.DateTimeFormat('it-IT', { timeZone: 'UTC', weekday: 'long', day: 'numeric', month: 'long' });
   var fMeseCorto = new Intl.DateTimeFormat('it-IT', { timeZone: 'UTC', month: 'short' });
+  var fPerc = new Intl.NumberFormat('it-IT', { style: 'percent', maximumFractionDigits: 1 });
+  var fPercTonda = new Intl.NumberFormat('it-IT', { style: 'percent', maximumFractionDigits: 0 });
+  var fEuroTondi = new Intl.NumberFormat('it-IT', { style: 'currency', currency: 'EUR', maximumFractionDigits: 0, useGrouping: 'always' });
+  var nomiRegioni = null;
+  try { nomiRegioni = new Intl.DisplayNames(['it'], { type: 'region' }); } catch (e) { /* telefoni vecchi: resta la sigla */ }
 
   function chiaveDi(data) {
     var p = {};
@@ -60,6 +67,19 @@
     return (v / 1000).toLocaleString('it-IT', { maximumFractionDigits: 1 }) + 'K';
   }
   function nomeDi(chi) { return NOMI[chi] || testo(chi, 30) || 'Qualcuno'; }
+  function nomePaese(p) {
+    if (PAESI[p]) return PAESI[p];
+    try { return (nomiRegioni && nomiRegioni.of(p)) || p; } catch (e) { return p; }
+  }
+  function bandiera(p) { return /^[A-Z]{2}$/.test(p) ? String.fromCodePoint(127397 + p.charCodeAt(0), 127397 + p.charCodeAt(1)) : '🌍'; }
+  // Una stima si scrive con due cifre vere, non di più: 14.923 diventa 15.000.
+  function circa(n) {
+    n = numero(n);
+    if (n <= 0) return 0;
+    var passo = Math.pow(10, Math.max(0, Math.floor(Math.log10(n)) - 1));
+    return Math.round(n / passo) * passo;
+  }
+  function circaEuro(n) { n = numero(n); return '≈ ' + (n >= 10 ? fEuroTondi.format(circa(n)) : fEuro.format(n)); }
 
   /* ================= piccoli attrezzi per il DOM ================= */
 
@@ -104,7 +124,7 @@
   var chi = leggi('wilgo.chi');
   if (!NOMI[chi] || chi === 'claude') chi = null;
   var pronto = false;         // vero dopo l'avvio
-  var reale = { canali: [], post: [], storico: [], soldi: [], cose: [], config: {} };
+  var reale = { canali: [], post: [], storico: [], soldi: [], cose: [], config: {}, paesi: {} };
   var chiave = null;          // la chiave di questo dispositivo
   var codice = '';            // il codice da far approvare, finché il dispositivo non è dentro
   var msgPorta = '';
@@ -181,12 +201,45 @@
         id: testo(p.id, 80), titolo: testo(p.titolo, 140) || 'Senza titolo', canale: c || null,
         social: c ? c.social : null, quando: q, giorno: chiaveDi(q),
         stato: p.stato === 'pubblicato' || p.stato === 'errore' ? p.stato : 'programmato', video: testo(p.video, 80) || null,
-        viste: p.viste == null ? null : Math.max(0, numero(p.viste)), link: link
+        viste: p.viste == null ? null : Math.max(0, numero(p.viste)), link: link,
+        da: p.da === 'noteguide' ? 'noteguide' : null   // uscito da @noteguide_app in comune con Wilgo: il pubblico è quello di NoteGuide
       };
     }).sort(function (a, b) { return a.quando - b.quando; });
     var ora = Date.now();
     m.pubblicati = m.post.filter(function (p) { return p.stato === 'pubblicato'; });
     m.inProgramma = m.post.filter(function (p) { return p.stato === 'programmato' && p.quando.getTime() >= ora; });
+
+    // paesi: Instagram li dice per profilo, mai per video. Ogni video prende quelli del profilo da cui è uscito;
+    // la quota trovata vale poi per tutte le visualizzazioni che contano (dove il paese non si sa, si presume uguale).
+    var profili = d.paesi && d.paesi.profili && typeof d.paesi.profili === 'object' ? d.paesi.profili : {};
+    m.fonti = {};
+    Object.keys(profili).forEach(function (id) {
+      var x = profili[id] || {}, mix = x.settimana || x.mese, tot = mix ? numero(mix.tot) : 0, quote = null;
+      if (tot > 0 && mix.paesi && typeof mix.paesi === 'object') {
+        quote = {};
+        Object.keys(mix.paesi).forEach(function (p) { if (/^[A-Z]{2}$/.test(p)) quote[p] = Math.max(0, numero(mix.paesi[p])) / tot; });
+      }
+      m.fonti[id] = { nome: testo(x.nome, 60), follower: x.follower == null ? null : numero(x.follower), quote: quote, mese: !x.settimana, letto: istante(x.letto) };
+    });
+    var pa = { misurate: 0, ignote: 0, perPaese: {}, perFonte: {}, letto: null, mese: false };
+    m.pubblicati.forEach(function (p) {
+      if (!p.viste || !p.canale || m.contano.indexOf(p.social) < 0) return;
+      var id = p.da || p.canale.id, f = m.fonti[id];
+      var r = pa.perFonte[id] || (pa.perFonte[id] = { id: id, canale: p.canale, viste: 0 });
+      r.viste += p.viste;
+      if (!f || !f.quote) { pa.ignote += p.viste; return; }
+      pa.misurate += p.viste;
+      if (f.letto && (!pa.letto || f.letto > pa.letto)) pa.letto = f.letto;
+      if (f.mese) pa.mese = true;
+      Object.keys(f.quote).forEach(function (k) { pa.perPaese[k] = (pa.perPaese[k] || 0) + p.viste * f.quote[k]; });
+    });
+    pa.quote = pa.misurate > 0 ? Object.keys(pa.perPaese).map(function (k) {
+      return { paese: k, quota: pa.perPaese[k] / pa.misurate, conta: PAESI_CHE_CONTANO.indexOf(k) >= 0 };
+    }).sort(function (a, b) { return b.quota - a.quota; }) : null;
+    pa.quotaConta = pa.quote ? pa.quote.reduce(function (s, x) { return s + (x.conta ? x.quota : 0); }, 0) : null;
+    pa.viste = pa.quote ? m.totContano * pa.quotaConta : null;
+    pa.euro = pa.quote ? pa.viste * m.cpm / 1000 : null;
+    m.paesi = pa;
 
     m.soldi = (d.soldi || []).filter(function (s) { return s && (s.tipo === 'entrata' || s.tipo === 'spesa'); }).map(function (s) {
       return {
@@ -280,13 +333,15 @@
     $('panoramica').replaceChildren(
       tessera({ nome: 'Visualizzazioni totali', valore: m.senzaNumeri ? '–' : grande(m.totale), larga: true, sotto: loghi(TUTTI) }),
       tessera({ nome: 'Visualizzazioni che contano', valore: m.senzaNumeri ? '–' : grande(m.totContano), sotto: loghi(m.contano.slice().sort()) }),
-      tessera({ nome: 'Guadagno maturato', valore: m.senzaNumeri ? '–' : fEuro.format(m.maturato), segno: sacchetto() }),
+      tessera({ nome: 'Guadagno maturato', valore: m.senzaNumeri ? '–' : fEuro.format(m.maturato), segno: sacchetto(),
+        sotto: m.paesi.euro != null && !m.senzaNumeri ? circaEuro(m.paesi.euro) + ' da ' + nomiCheContano() : null }),
       tessera({ nome: 'Video pubblicati', valore: fNum.format(videoDiversi(m.pubblicati)), segno: spunta() }),
       tessera({ nome: 'Video in programma', valore: fNum.format(videoDiversi(m.inProgramma)), segno: orologio() }),
       tessera({ nome: 'Pubblicazioni complessive', valore: fNum.format(m.pubblicati.length), larga: true,
         sotto: perSocial.length ? el('div', { class: 'loghi con-numeri' }, perSocial.map(function (x) { return el('span', null, logo(x.id), fNum.format(x.n)); })) : null })
     );
   }
+  function nomiCheContano() { return PAESI_CHE_CONTANO.map(nomePaese).join(' e '); }
   function dovePost(p) { return p.canale ? SOCIAL_ID[p.social].nome + ' ' + (PAESI[p.canale.paese] || p.canale.paese) : 'Canale sconosciuto'; }
 
   /* ================= task ================= */
@@ -579,6 +634,68 @@
       })));
   }
 
+  /* ================= paesi ================= */
+
+  // Da dove vengono i numeri: una riga per profilo, con quante visualizzazioni porta e se Instagram ne dice i paesi.
+  function righeFonti(m) {
+    var pa = m.paesi;
+    return Object.keys(pa.perFonte).sort(function (a, b) { return pa.perFonte[b].viste - pa.perFonte[a].viste; }).map(function (id) {
+      var r = pa.perFonte[id], f = m.fonti[id], c = r.canale, comune = id === 'noteguide', nome, sotto, stato;
+      nome = comune ? (f && f.nome) || '@noteguide_app' : c.nome || dovePost({ canale: c, social: c.social });
+      if (f && f.quote) { sotto = comune ? 'reel usciti in comune con Wilgo' : SOCIAL_ID[c.social].nome + ' ' + (PAESI[c.paese] || c.paese); stato = pill('bene', 'Paesi letti', I_SPUNTA); }
+      else if (c.social === 'instagram') {
+        sotto = 'Instagram ' + (PAESI[c.paese] || c.paese) + ' · paesi non ancora noti';
+        stato = pill('avv', (f && f.follower != null ? fNum.format(f.follower) : '–') + ' follower su ' + SOGLIA_FOLLOWER);
+      } else { sotto = SOCIAL_ID[c.social].nome + ' ' + (PAESI[c.paese] || c.paese); stato = pill('', SOCIAL_ID[c.social].nome + ' non dà i paesi'); }
+      return el('li', null, logo(c.social, 'grande'),
+        el('span', { class: 'mov-testo' }, el('b', { text: nome }), el('span', { text: sotto }), stato),
+        el('span', { class: 'mov-soldi', text: grande(r.viste) }));
+    });
+  }
+  function renderPaesi(m) {
+    var pa = m.paesi, cont = $('paesi'), chip = $('paesi-quota'), fonti = righeFonti(m);
+    var elenco = fonti.length ? [el('h4', { class: 'paesi-titolo', text: 'Da dove vengono i numeri' }), el('ul', { class: 'movimenti' }, fonti)] : null;
+    if (!pa.quote) {
+      chip.hidden = true;
+      cont.replaceChildren(el('div', { class: 'paesi' }, el('div', { class: 'paesi-colonna' },
+        statoVuoto(statoDb === 'attesa' ? 'Carico i paesi…'
+          : 'Instagram non ha ancora detto da quali paesi arriva il pubblico: lo dice solo per i profili sopra i ' + SOGLIA_FOLLOWER + ' follower.'), elenco)));
+      return;
+    }
+    chip.hidden = false;
+    chip.textContent = '≈ ' + fPercTonda.format(pa.quotaConta);
+    // i primi sei paesi, più quelli che contano se non ci sono già; tutto il resto è «Altri paesi»
+    var scelti = pa.quote.filter(function (x, i) { return i < 6 || x.conta; });
+    PAESI_CHE_CONTANO.forEach(function (p) {
+      if (!scelti.some(function (x) { return x.paese === p; })) scelti.push({ paese: p, quota: 0, conta: true });
+    });
+    var resto = Math.max(0, 1 - scelti.reduce(function (s, x) { return s + x.quota; }, 0)), max = Math.max(scelti[0].quota, 0.0001);
+    var righe = scelti.map(function (x) {
+      return el('li', { class: x.conta ? 'paese-conta' : null },
+        el('span', { class: 'paesi-nome' }, faccina(bandiera(x.paese)), nomePaese(x.paese), x.conta ? pill('persona', 'conta') : null),
+        el('span', { class: 'paesi-val', text: fPerc.format(x.quota) }),
+        el('span', { class: 'paesi-barra', 'aria-hidden': 'true' }, el('i', { style: 'width:' + (x.quota / max * 100).toFixed(1) + '%' })));
+    });
+    if (resto > 0.0005) {
+      righe.push(el('li', null, el('span', { class: 'paesi-nome' }, faccina('🌍'), 'Altri paesi'), el('span', { class: 'paesi-val', text: fPerc.format(resto) })));
+    }
+    var tutte = pa.misurate + pa.ignote, nomi = nomiCheContano();
+    cont.replaceChildren(el('div', { class: 'paesi' },
+      el('div', { class: 'paesi-colonna' },
+        el('p', { class: 'paesi-capo' }, el('b', { text: '≈ ' + fPercTonda.format(pa.quotaConta) }),
+          el('span', { text: 'delle visualizzazioni arriva da ' + nomi + ', i paesi che Wilgo paga.' })),
+        el('div', { class: 'kpi' },
+          tessera({ nome: 'Da ' + nomi, valore: '≈ ' + grande(circa(pa.viste)), sotto: 'su ' + grande(m.totContano) + ' che contano' }),
+          tessera({ nome: 'Guadagno per paese', valore: circaEuro(pa.euro), sotto: 'invece di ' + fEuro.format(m.maturato) })),
+        el('h4', { class: 'paesi-titolo', text: 'Paesi del pubblico · ' + (pa.mese ? 'questo mese' : 'ultimi 7 giorni') }),
+        el('ul', { class: 'paesi-lista' }, righe)),
+      el('div', { class: 'paesi-colonna' },
+        elenco,
+        el('p', { class: 'nota' }, 'È una stima. Instagram dice da quali paesi sono le persone raggiunte da un profilo, non le visualizzazioni di ogni video, e solo sopra i '
+          + SOGLIA_FOLLOWER + ' follower. Misurato su ' + grande(pa.misurate) + ' visualizzazioni di ' + grande(tutte)
+          + (pa.ignote ? ': per le altre vale la stessa quota.' : '.') + (pa.letto ? ' Paesi letti il ' + fQuando.format(pa.letto) + '.' : '')))));
+  }
+
   /* ================= video più visti ================= */
 
   function videoFiltrati(m) {
@@ -661,7 +778,9 @@
       var v = m.totCanale(c.id), letto = m.letto[c.id];
       return el('li', null, logo(c.social, 'grande'), el('span', { class: 'mov-testo' }, el('b', null, SOCIAL_ID[c.social].nome + ' ', PAESI[c.paese] || c.paese), el('span', { text: letto ? grande(v) + ' visualizzazioni' : 'non ancora lette' })),
         el('span', { class: 'mov-soldi entra', text: letto ? '+' + fEuro.format(v * m.cpm / 1000) : '–' }));
-    }).concat([el('li', { class: 'totale' }, el('span', { class: 'mov-testo' }, el('b', { text: 'Maturato in tutto' }), el('span', { text: fEuro.format(m.cpm) + ' ogni 1.000 visualizzazioni' })), el('span', { class: 'mov-soldi', text: m.senzaNumeri ? '–' : fEuro.format(m.maturato) }))]));
+    }).concat([el('li', { class: 'totale' }, el('span', { class: 'mov-testo' }, el('b', { text: 'Maturato in tutto' }), el('span', { text: fEuro.format(m.cpm) + ' ogni 1.000 visualizzazioni' })), el('span', { class: 'mov-soldi', text: m.senzaNumeri ? '–' : fEuro.format(m.maturato) })),
+      m.paesi.euro != null && !m.senzaNumeri ? el('li', null, el('span', { class: 'mov-testo' }, el('b', { text: 'Stima per paese' }),
+        el('span', { text: 'circa il ' + fPercTonda.format(m.paesi.quotaConta) + ' arriva da ' + nomiCheContano() })), el('span', { class: 'mov-soldi', text: circaEuro(m.paesi.euro) })) : null]));
   }
 
   /* ================= impostazioni e "chi sei" ================= */
@@ -675,7 +794,7 @@
     bottoniChi($('imp-chi'), function (id) { impostaChi(id); });
     $('entra-esito').textContent = msgEntra;
     $('entra-btn').disabled = !!inScrittura.entra || statoDb !== 'pronto';
-    $('piede').textContent = 'Gli orari sono in ora italiana. Le visualizzazioni si aggiornano ogni ora, quelle di TikTok una volta al giorno.';
+    $('piede').textContent = 'Gli orari sono in ora italiana. Le visualizzazioni si aggiornano ogni ora, quelle di TikTok una volta al giorno, i paesi ogni 6 ore.';
   }
   function impostaChi(id) {
     chi = id; scrivi('wilgo.chi', id); window.App.sono(id);
@@ -707,6 +826,7 @@
     aggiornaFiltri();
     renderGrafico(m);
     renderCanali(m);
+    renderPaesi(m);
     renderTop(m);
     renderSoldi(m);
     renderImpostazioni();
@@ -734,6 +854,7 @@
       reale[nome] = Object.keys(docs).map(function (id) { var x = Object.assign({}, docs[id]); x.id = id; return x; });
     });
     reale.config = o.config && o.config.generale && typeof o.config.generale === 'object' ? Object.assign({}, o.config.generale) : {};
+    reale.paesi = o.config && o.config.paesi && typeof o.config.paesi === 'object' ? o.config.paesi : {};
     return true;
   }
   function aggiorna() {
@@ -764,7 +885,7 @@
   function chiudi() {
     if (statoDb === 'chiusa') return;
     statoDb = 'chiusa'; lento = false; codice = ''; msgPorta = '';
-    reale = { canali: [], post: [], storico: [], soldi: [], cose: [], config: {} };
+    reale = { canali: [], post: [], storico: [], soldi: [], cose: [], config: {}, paesi: {} };
     scrivi('wilgo.dati', null);
     programma();
   }
