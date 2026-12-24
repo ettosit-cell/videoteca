@@ -19,6 +19,11 @@
   .con-basso .testa .riga > img { display: none; }
   .riga h1 { font-size: 22px; }
   .sezioni { grid-template-columns: repeat(3, auto); justify-content: start; gap: 28px; padding: 0 24px; }
+  .sezioni button:nth-child(4) { padding-inline: 0; }
+  .titolo .num { margin: 0 0 6px; font-size: 15px; line-height: 22px; padding: 1px 9px; border-radius: 11px; display: table; }
+  .sotto .togli { min-height: 44px; font-size: 15px; }
+  .sotto .togli:hover { background: rgba(255, 255, 255, .1); }
+  .to-si:hover { background: #912018; }
   .sezioni button { display: flex; align-items: baseline; gap: 7px; padding: 8px 0 10px; font-size: 15px; }
   .griglia { grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 10px; max-width: none; padding: 16px 24px 32px; }
   .con-basso .griglia { padding-bottom: 32px; }

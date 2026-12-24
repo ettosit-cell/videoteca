@@ -1,14 +1,21 @@
 /* Video Wilgo: griglia dei video per stato, a tutto schermo con un tocco. Le altre parti (obiettivi.js, cruscotto.js) si vedono solo
    con l'accesso pieno. Le sezioni mostrano gli inglesi.
+   Ogni video ha un numero fisso («N. 12»), scritto sulla copertina e accanto al titolo: serve a dire in chat quale pubblicare.
+   Chi ha l'accesso pieno può togliere un video che non piace: va nella sezione «Tolti», da dove si rimette.
    Un video scaricato resta nella memoria del telefono (IndexedDB) finché esiste: parte subito, anche senza rete. */
 (() => {
   'use strict';
   const CFG = window.CONFIG, $ = id => document.getElementById(id);
   const APP = { tiktok: 'TikTok', instagram: 'Instagram', youtube: 'YouTube', snapchat: 'Snapchat', facebook: 'Facebook' };
   const SEZIONI = [
-    ['pronto', 'Da pubblicare', v => v.lingua === 'en' && v.stato === 'pronto', 'Niente da pubblicare.'],
-    ['pubblicato', 'Pubblicati', v => v.lingua === 'en' && v.stato === 'pubblicato', 'Nessun video in inglese è ancora uscito.'],
-    ['decidere', 'Da decidere', v => v.lingua === 'en' && v.stato === 'decidere', 'Niente da decidere.']];   // i francesi si aprono dalla spunta «FR ✓» del loro inglese
+    ['pronto', 'Da pubblicare', v => inVista(v) && v.stato === 'pronto', 'Niente da pubblicare.'],
+    ['pubblicato', 'Pubblicati', v => inVista(v) && v.stato === 'pubblicato', 'Nessun video in inglese è ancora uscito.'],
+    ['decidere', 'Da decidere', v => inVista(v) && v.stato === 'decidere', 'Niente da decidere.'],   // i francesi si aprono dalla spunta «FR ✓» del loro inglese
+    ['tolto', 'Tolti', v => !!v.tolto, 'Nessun video tolto.']];                                        // si vede solo con l'accesso pieno e se ce n'è almeno uno
+  // Nelle tre sezioni: gli inglesi non tolti, e un francese solo se il suo inglese non c'è o è stato tolto (altrimenti non si aprirebbe più da nessuna parte).
+  const inVista = v => !v.tolto && (v.lingua === 'en' || !video.some(x => x.id === v.versioneDi && !x.tolto));
+  const numero = v => v.numero ? 'N. ' + v.numero : '';
+  const nome = v => (v.numero ? `N. ${v.numero} · ` : '') + v.titolo;
   const leggi = k => { try { return localStorage.getItem(k); } catch { return null; } };
   const scrivi = (k, v) => { try { v == null ? localStorage.removeItem(k) : localStorage.setItem(k, v); } catch { /* si va avanti senza */ } };
   const nodo = (tag, classe, testo) => { const n = document.createElement(tag); if (classe) n.className = classe; if (testo != null) n.textContent = testo; return n; };
@@ -155,8 +162,9 @@
   // Etto, 24/12: in ogni sezione in alto gli ultimi aggiunti all'app; quelli aggiunti insieme restano nell'ordine del catalogo.
   const recenti = (a, b) => (b.aggiunto || '').localeCompare(a.aggiunto || '') || a.ordine - b.ordine;
   const lista = id => video.filter(SEZIONI.find(s => s[0] === id)[2]).sort(recenti);
-  // L'altra lingua dello stesso video: per un inglese il francese, per un francese l'inglese.
-  const gemello = v => v.lingua === 'en' ? video.find(x => x.versioneDi === v.id) : video.find(x => x.id === v.versioneDi);
+  // L'altra lingua dello stesso video: per un inglese il francese, per un francese l'inglese. Un gemello tolto vale come se non ci fosse.
+  const gemelloAnche = v => v.lingua === 'en' ? video.find(x => x.versioneDi === v.id) : video.find(x => x.id === v.versioneDi);
+  const gemello = v => { const g = gemelloAnche(v); return g && !g.tolto ? g : undefined; };
   function segno(a) { const s = nodo('span', `segno ${a.nome} ${a.stato}`); s.append(disegno(window.ICONE[a.nome])); return s; }
   const copertine = new Map();
   async function copertina(img, v) {
@@ -166,7 +174,9 @@
     } catch { copertine.delete(v.copertina); }
   }
   function disegna() {
-    $('sezioni').replaceChildren(...SEZIONI.map(([id, nome]) => {
+    const conTolti = pieno && video.some(v => v.tolto);
+    if (sezione === 'tolto' && !conTolti) sezione = 'pronto';
+    $('sezioni').replaceChildren(...SEZIONI.filter(x => x[0] !== 'tolto' || conTolti).map(([id, nome]) => {
       const b = bottone('', null, () => { sezione = id; scrivi('videoteca.sezione', id); disegna(); scrollTo(0, 0); });
       b.setAttribute('role', 'tab'); b.setAttribute('aria-selected', id === sezione);
       b.append(nodo('b', '', lista(id).length), nome);
@@ -176,10 +186,12 @@
     $('griglia').replaceChildren(...l.map((v, i) => {
       const t = bottone('tessera', null, () => apri(l, i)), img = nodo('img'), q = programmato(v), fr = v.lingua === 'en' && gemello(v);
       t.dataset.file = v.video; img.alt = '';
-      t.setAttribute('aria-label', `${v.titolo}. ${v.lingua === 'fr' ? 'In francese. ' : fr ? 'C\'è anche in francese. ' : ''}` + v.app.map(a => `${APP[a.nome]}: ${a.stato === 'uscito' ? 'uscito' : a.stato === 'programmato' ? 'in programma' : 'da pubblicare'}`).join(', '));
+      t.setAttribute('aria-label', `${v.numero ? `Numero ${v.numero}. ` : ''}${v.titolo}. ${v.lingua === 'fr' ? 'In francese. ' : fr ? 'C\'è anche in francese. ' : ''}` + v.app.map(a => `${APP[a.nome]}: ${a.stato === 'uscito' ? 'uscito' : a.stato === 'programmato' ? 'in programma' : 'da pubblicare'}`).join(', '));
       const giu = nodo('span', 'giu'), s = nodo('span', 'segni'), cima = nodo('span', 'cima');
       giu.append(disegno('M12 5v13M6 12l6 6 6-6')); s.append(...v.app.map(segno));
+      if (v.numero) cima.append(nodo('span', 'num', numero(v)));
       if (fr) cima.append(nodo('span', 'fr', 'FR ✓'));
+      if (v.lingua === 'fr') cima.append(nodo('span', 'fr', 'FR'));
       if (q) cima.append(nodo('span', '', giorno(q, true)));
       t.append(img, cima, s, giu);
       if (voti[v.id]) {
@@ -200,13 +212,13 @@
   /* ---- scarica tutti ---- */
   let giro = null;   // { fatti, tot, ferma }
   function pillola() {
-    const p = $('tutti-giu'), m = video.filter(v => !salvati.has(v.video)), fatto = !giro && !m.length;
+    const p = $('tutti-giu'), m = video.filter(v => !v.tolto && !salvati.has(v.video)), fatto = !giro && !m.length;
     p.hidden = !video.length; p.classList.toggle('fatto', fatto); p.disabled = fatto;
     p.textContent = giro ? `${giro.fatti} di ${giro.tot} · Ferma` : fatto ? '✓ Salvati' : `Scarica · ${Math.ceil(m.reduce((s, v) => s + v.byte, 0) / 1048576)} MB`;
   }
   async function scaricaTutti() {
     if (giro) { giro.ferma = true; return; }
-    const coda = [...new Set(lista(sezione).concat(video))].filter(v => !salvati.has(v.video));
+    const coda = [...new Set(lista(sezione).concat(video.filter(v => !v.tolto)))].filter(v => !salvati.has(v.video));
     const g = giro = { fatti: 0, tot: coda.length, ferma: false };
     let errori = 0, luce = null;
     navigator.storage?.persist?.();
@@ -245,19 +257,21 @@
     const q = nodo('section', 'quadro'), s = nodo('div', 'schermo'), img = nodo('img'), sotto = nodo('div', 'sotto'), riga = nodo('div', 'titolo');
     // Sul telefono (Matteo, 23/12) sotto il video resta solo il titolo con «Mostra altro»: il resto (voti, programma, nota, social) si apre da lì.
     const resto = nodo('div', 'resto'), rigaVoto = nodo('div', 'riga-voto'), comandi = nodo('div', 'comandi');
-    const barra = nodo('input', 'barra'), pausa = bottone('pausa', null, () => parti()), g = gemello(v);
+    const barra = nodo('input', 'barra'), pausa = bottone('pausa', null, () => parti()), g = gemello(v), h = nodo('h2');
     const altro = bottone('altro', null, () => dettagli(!feed.classList.contains('aperto'))), tastoPausa = bottone('tasto-pausa', null, () => { if (quadri[attivo]?.q === q && lettore.getAttribute('src')) pausaOParti(); });
     q.dataset.file = v.video; img.alt = '';
     pausa.append(disegno('M6 3.5v17l15-8.5z')); pausa.setAttribute('aria-label', 'Riprendi il video');
     s.append(img, nodo('span', 'attesa'), pausa);
     altro.append(nodo('span', 'piu', 'Mostra altro'), nodo('span', 'meno', 'Mostra meno')); altro.setAttribute('aria-expanded', feed.classList.contains('aperto'));
-    riga.append(nodo('h2', '', v.titolo), altro);
+    if (v.numero) h.append(nodo('span', 'num', numero(v)));
+    h.append(v.titolo); riga.append(h, altro);
     rigaVoto.append(stelle(v));
     if (g) rigaVoto.append(bottone('gemello', v.lingua === 'en' ? 'FR ✓ Guarda' : 'Guarda in inglese', () => apri([g], 0)));
-    else rigaVoto.append(nodo('span', 'manca', v.lingua === 'en' ? 'Francese: non c\'è' : 'Inglese: non c\'è'));
+    else rigaVoto.append(nodo('span', 'manca', (v.lingua === 'en' ? 'Francese: ' : 'Inglese: ') + (gemelloAnche(v) ? 'tolto' : 'non c\'è')));
     const [suoi, giudizi] = altriVoti(v);
     resto.append(rigaVoto, suoi, window.Commenti.bottone(v));
-    if (pieno) resto.append(window.Obiettivi.bottone(v));
+    if (pieno && !v.tolto) resto.append(window.Obiettivi.bottone(v));
+    if (v.tolto) resto.append(nodo('p', 'nota', `Tolto dall'app${PERSONE[v.tolto.da] ? ' da ' + PERSONE[v.tolto.da] : ''}${v.tolto.quando ? ' il ' + giorno(v.tolto.quando) : ''}. Non si può programmare.`));
     if (v.nota) resto.append(nodo('p', 'nota', v.nota));
     const dove = nodo('div');
     const doveSta = x => {
@@ -265,6 +279,7 @@
       dove.replaceChildren(...[fuori.length && gruppo('Uscito su', fuori), dentro.length && gruppo(x.stato === 'decidere' ? 'Andrebbe su' : 'Da pubblicare su', dentro)].filter(Boolean));
     };
     doveSta(v); resto.append(dove);
+    if (pieno) resto.append(v.tolto ? bottone('togli', 'Rimetti nell\'app', e => { e.currentTarget.disabled = true; togli([v], false); }) : bottone('togli', 'Togli dall\'app', () => chiediTogli(v)));
     barra.type = 'range'; barra.min = 0; barra.max = 1000; barra.value = 0; barra.setAttribute('aria-label', 'Punto del video');
     barra.oninput = () => { if (lettore.duration) lettore.currentTime = barra.value / 1000 * lettore.duration; barra.style.setProperty('--p', barra.value / 10 + '%'); };
     tastoPausa.append(disegno('M7 4h3.5v16H7zM13.5 4H17v16h-3.5z'), disegno('M6 3.5v17l15-8.5z')); tastoPausa.setAttribute('aria-label', 'Ferma o riprendi il video');
@@ -277,6 +292,43 @@
       else if (e.target.closest('.schermo') && lettore.getAttribute('src')) pausaOParti();
     };
     return { q, img, barra, v, doveSta, giudizi };
+  }
+  /* ---- togliere un video che non piace (Etto, 24/12). Vale per tutti e tre; non cancella niente e si può rimettere da «Tolti» ---- */
+  function chiediTogli(v) {
+    if (programmato(v)) { avvisa('È in programma: prima toglilo dal programma, in Obiettivi.'); return; }
+    const g = gemello(v), azioni = nodo('div', 'po-azioni'), fai = l => e => { e.currentTarget.disabled = true; window.Obiettivi.chiudi(); togli(l, true); };
+    azioni.append(bottone('to-si', g ? 'Togli solo questo' : 'Togli', fai([v])));
+    if (g && !programmato(g)) azioni.append(bottone('to-si', `Togli anche ${g.lingua === 'fr' ? 'il francese' : 'l\'inglese'} (${numero(g)})`, fai([v, g])));
+    azioni.append(bottone('po-altro', 'Annulla', () => window.Obiettivi.chiudi()));
+    window.Obiettivi.foglio(`Togliere il ${v.numero ? 'video N. ' + v.numero : 'video'}?`, nodo('p', 'pr-nota', `«${v.titolo}» sparisce dall'app per tutti e tre e non si può più programmare. Non viene cancellato: lo ritrovi nella sezione «Tolti» e lo rimetti quando vuoi.`), azioni);
+  }
+  async function togli(l, si) {
+    const fatti = [];
+    try {
+      for (const v of l) { await chiama('videoteca_togli', { p_chiave: chiave, p_video: v.id, p_tolto: si }); fatti.push(v); }
+    } catch (e) {
+      avvisa(e.status === 409 ? 'È in programma: prima toglilo dal programma, in Obiettivi.' : e.status === 403 ? 'Da questo telefono non si può.' : 'Non ci sono riuscito. Riprova tra poco.');
+    }
+    if (!fatti.length) { quadri.forEach(x => x.q.querySelectorAll('.togli').forEach(b => { b.disabled = false; })); return; }
+    for (const v of fatti) { if (si) v.tolto = { da: io || undefined, quando: new Date().toISOString() }; else delete v.tolto; }
+    mostrato = ''; daRidisegnare = true;
+    const quali = fatti.map(v => numero(v) || `«${v.titolo}»`).join(' e ');
+    avvisa(!si ? `Rimesso ${quali} nell'app.` : fatti.length > 1 ? `Tolti ${quali}. Li ritrovi in «Tolti».` : `Tolto ${quali}. Lo ritrovi in «Tolti».`);
+    fatti.forEach(via);
+    aggiorna();
+  }
+  // Leva dal tutto schermo un video appena tolto o rimesso e passa a quello dopo; se era l'ultimo si torna alla griglia.
+  function via(v) {
+    const i = quadri.findIndex(x => x.v.id === v.id);
+    if (feed.hidden || i < 0) return;
+    if (quadri.length === 1) { setTimeout(() => { if (!feed.hidden && $('foglio').hidden) history.back(); else chiudi(); }, 350); return; }
+    const x = quadri[i], era = quadri[attivo];
+    guarda?.unobserve(x.q);
+    if (era === x) { turno++; lettore.pause(); lettore.removeAttribute('src'); attivo = -1; }
+    x.q.remove(); quadri.splice(i, 1);
+    $('prima').hidden = $('dopo').hidden = quadri.length < 2;
+    if (era === x) { const j = Math.min(i, quadri.length - 1); feed.scrollTop = quadri[j].q.offsetTop; attiva(j); }
+    else { attivo = quadri.indexOf(era); $('prima').disabled = attivo === 0; $('dopo').disabled = attivo === quadri.length - 1; }
   }
   const LARGO = matchMedia('(min-width: 700px)');
   function dettagli(si) {
@@ -408,9 +460,9 @@
     const cambia = si !== pieno;
     pieno = si; scrivi('videoteca.pieno', si ? '1' : null);
     if (si) { window.Cruscotto.entra(); window.Obiettivi.aggiorna(); } else { window.Cruscotto.esci(); window.Obiettivi.esci(); }
-    if (cambia && $('porta').hidden) vai(parte);
+    if (cambia && $('porta').hidden) { vai(parte); if (feed.hidden) disegna(); else daRidisegnare = true; }
   }
-  window.App = { sono, APP, giorno: q => giorno(q, true), nodo, bottone, disegno, segno, copertina, apri, avvisa, vai, chiama: (n, c) => chiama(n, { p_chiave: chiave, ...c }), video: () => video, gemello, voto: id => voti[id] || 0,
+  window.App = { sono, APP, giorno: q => giorno(q, true), nodo, bottone, disegno, segno, copertina, apri, avvisa, vai, chiama: (n, c) => chiama(n, { p_chiave: chiave, ...c }), video: () => video, gemello, nome, voto: id => voti[id] || 0,
     leggi, scrivi, aggiorna: () => aggiorna(), STELLA, PERSONE };
   function applica(l) {
     const testo = JSON.stringify(l);

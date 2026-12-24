@@ -17,7 +17,7 @@
   const passato = p => new Date(p.ora) <= Date.now();
   const riempibile = p => p.stato === 'libero' && p.giorno >= dati.oggi;
   const quando = p => p.giorno === dati.oggi && passato(p) ? 'appena possibile' : `${nomeGiorno(p.giorno).toLowerCase()} alle ${ora(p.ora)}`;
-  const titoloDi = id => (A().video().find(v => v.id === id) || {}).titolo || 'Video';
+  const titoloDi = id => { const v = A().video().find(x => x.id === id); return v ? A().nome(v) : 'Video'; };
   const immagine = v => { const i = A().nodo('img'); i.alt = ''; A().copertina(i, v); return i; };
   // Dove sta già un video: i posti occupati e le uscite registrate, anche quelle fatte a mano.
   const giaSu = (v, canale) => dati.posti.find(p => p.video === v.id && p.canale === canale && p.stato !== 'libero')
@@ -184,7 +184,7 @@
       vai.textContent = !l.length ? 'Scegli dove e a che ora' : l.length === 1 ? `Programma ${luogo(l[0])}, ${quando(l[0])}` : `Programma in ${l.length} posti`;
     }
     riempi();
-    foglio(v.titolo, corpo, piede);
+    foglio(A().nome(v), corpo, piede);
   }
 
   /* ---- da un posto della sezione Obiettivi ---- */
@@ -203,7 +203,7 @@
   function scegliVideo(p) {
     const { nodo, bottone } = A(), s = social(p), griglia = nodo('div', 'sc-griglia'), piede = nodo('footer', 'pr-piede');
     const voto = v => Math.max(A().voto(v.id), v.versioneDi ? A().voto(v.versioneDi) : 0);
-    const l = A().video().filter(v => v.lingua === lingua(p) && !(v.nonSu || []).includes(s) && !giaSu(v, p.canale)).sort((a, b) => voto(b) - voto(a) || (b.aggiunto || '').localeCompare(a.aggiunto || '') || a.ordine - b.ordine);
+    const l = A().video().filter(v => !v.tolto && v.lingua === lingua(p) && !(v.nonSu || []).includes(s) && !giaSu(v, p.canale)).sort((a, b) => voto(b) - voto(a) || (b.aggiunto || '').localeCompare(a.aggiunto || '') || a.ordine - b.ordine);
     let scelto = null;
     const vai = bottone('pr-vai', 'Scegli un video', async () => {
       vai.disabled = true;
@@ -211,8 +211,8 @@
     });
     vai.disabled = true; piede.append(vai);
     griglia.append(...l.map(v => {
-      const b = bottone('sc-video', null, () => { scelto = v; [...griglia.children].forEach(x => x.setAttribute('aria-pressed', x === b)); vai.disabled = false; vai.textContent = `Programma «${v.titolo}»`; });
-      b.setAttribute('aria-pressed', false); b.append(immagine(v), nodo('span', '', v.titolo));
+      const b = bottone('sc-video', null, () => { scelto = v; [...griglia.children].forEach(x => x.setAttribute('aria-pressed', x === b)); vai.disabled = false; vai.textContent = `Programma «${A().nome(v)}»`; });
+      b.setAttribute('aria-pressed', false); b.append(immagine(v), nodo('span', '', A().nome(v)));
       if (voto(v)) b.append(nodo('em', '', '★ ' + voto(v)));
       return b;
     }));
