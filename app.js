@@ -152,14 +152,9 @@
 
   /* ---- griglia ---- */
   const programmato = v => v.app.filter(a => a.stato === 'programmato' && a.quando).map(a => a.quando).sort()[0];
-  const uscito = v => v.app.filter(a => a.stato === 'uscito').map(a => a.quando || '').sort().pop() || '';
-  const PESO = { pronto: 0, decidere: 1, pubblicato: 2 };
-  const lista = id => video.filter(SEZIONI.find(s => s[0] === id)[2]).sort((a, b) => {
-    if (a.stato !== b.stato) return PESO[a.stato] - PESO[b.stato];
-    if (a.stato === 'pubblicato') return uscito(b).localeCompare(uscito(a));
-    const x = programmato(a), y = programmato(b);           // prima quelli con una data, dal più vicino
-    return x && y ? x.localeCompare(y) : x ? -1 : y ? 1 : a.ordine - b.ordine;
-  });
+  // Etto, 24/12: in ogni sezione in alto gli ultimi aggiunti all'app; quelli aggiunti insieme restano nell'ordine del catalogo.
+  const recenti = (a, b) => (b.aggiunto || '').localeCompare(a.aggiunto || '') || a.ordine - b.ordine;
+  const lista = id => video.filter(SEZIONI.find(s => s[0] === id)[2]).sort(recenti);
   // L'altra lingua dello stesso video: per un inglese il francese, per un francese l'inglese.
   const gemello = v => v.lingua === 'en' ? video.find(x => x.versioneDi === v.id) : video.find(x => x.id === v.versioneDi);
   function segno(a) { const s = nodo('span', `segno ${a.nome} ${a.stato}`); s.append(disegno(window.ICONE[a.nome])); return s; }

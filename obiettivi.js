@@ -203,7 +203,7 @@
   function scegliVideo(p) {
     const { nodo, bottone } = A(), s = social(p), griglia = nodo('div', 'sc-griglia'), piede = nodo('footer', 'pr-piede');
     const voto = v => Math.max(A().voto(v.id), v.versioneDi ? A().voto(v.versioneDi) : 0);
-    const l = A().video().filter(v => v.lingua === lingua(p) && !(v.nonSu || []).includes(s) && !giaSu(v, p.canale)).sort((a, b) => voto(b) - voto(a) || a.ordine - b.ordine);
+    const l = A().video().filter(v => v.lingua === lingua(p) && !(v.nonSu || []).includes(s) && !giaSu(v, p.canale)).sort((a, b) => voto(b) - voto(a) || (b.aggiunto || '').localeCompare(a.aggiunto || '') || a.ordine - b.ordine);
     let scelto = null;
     const vai = bottone('pr-vai', 'Scegli un video', async () => {
       vai.disabled = true;
