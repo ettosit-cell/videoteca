@@ -1,6 +1,6 @@
 /* Video Wilgo: griglia dei video per stato, a tutto schermo con un tocco. Le altre parti (obiettivi.js, cruscotto.js) si vedono solo
    con l'accesso pieno. Le sezioni mostrano gli inglesi.
-   Ogni video ha un numero fisso («N. 12»), scritto sulla copertina e accanto al titolo: serve a dire in chat quale pubblicare.
+   Un video sta in «Da decidere» finché chi ha l'accesso pieno non tocca «Da pubblicare»: è il sì, e il PC gli dà il primo posto libero su Instagram.
    Chi ha l'accesso pieno può togliere un video che non piace: va nella sezione «Tolti», da dove si rimette.
    Un video scaricato resta nella memoria del telefono (IndexedDB) finché esiste: parte subito, anche senza rete. */
 (() => {
@@ -8,14 +8,12 @@
   const CFG = window.CONFIG, $ = id => document.getElementById(id);
   const APP = { tiktok: 'TikTok', instagram: 'Instagram', youtube: 'YouTube', snapchat: 'Snapchat', facebook: 'Facebook' };
   const SEZIONI = [
-    ['pronto', 'Da pubblicare', v => inVista(v) && v.stato === 'pronto', 'Niente da pubblicare.'],
+    ['pronto', 'Da pubblicare', v => inVista(v) && v.stato === 'pronto', 'Niente da pubblicare. Scegli i video in «Da decidere».'],
     ['pubblicato', 'Pubblicati', v => inVista(v) && v.stato === 'pubblicato', 'Nessun video in inglese è ancora uscito.'],
     ['decidere', 'Da decidere', v => inVista(v) && v.stato === 'decidere', 'Niente da decidere.'],   // i francesi si aprono dalla spunta «FR ✓» del loro inglese
     ['tolto', 'Tolti', v => !!v.tolto, 'Nessun video tolto.']];                                        // si vede solo con l'accesso pieno e se ce n'è almeno uno
   // Nelle tre sezioni: gli inglesi non tolti, e un francese solo se il suo inglese non c'è o è stato tolto (altrimenti non si aprirebbe più da nessuna parte).
   const inVista = v => !v.tolto && (v.lingua === 'en' || !video.some(x => x.id === v.versioneDi && !x.tolto));
-  const numero = v => v.numero ? 'N. ' + v.numero : '';
-  const nome = v => (v.numero ? `N. ${v.numero} · ` : '') + v.titolo;
   const leggi = k => { try { return localStorage.getItem(k); } catch { return null; } };
   const scrivi = (k, v) => { try { v == null ? localStorage.removeItem(k) : localStorage.setItem(k, v); } catch { /* si va avanti senza */ } };
   const nodo = (tag, classe, testo) => { const n = document.createElement(tag); if (classe) n.className = classe; if (testo != null) n.textContent = testo; return n; };
@@ -28,7 +26,7 @@
   const giorno = (q, ora) => new Intl.DateTimeFormat('it-IT', { day: 'numeric', month: 'short', ...(ora ? { hour: '2-digit', minute: '2-digit' } : {}) }).format(new Date(q));
 
   let chiave = leggi('wilgo.chiave'), video = [], sezione = leggi('videoteca.sezione'), salvati = new Set();
-  if (!SEZIONI.some(s => s[0] === sezione)) sezione = 'pronto';
+  if (!SEZIONI.some(s => s[0] === sezione)) sezione = 'decidere';
 
   /* ---- memoria del telefono ---- */
   const base = new Promise((ok, no) => {
@@ -175,7 +173,7 @@
   }
   function disegna() {
     const conTolti = pieno && video.some(v => v.tolto);
-    if (sezione === 'tolto' && !conTolti) sezione = 'pronto';
+    if (sezione === 'tolto' && !conTolti) sezione = 'decidere';
     $('sezioni').replaceChildren(...SEZIONI.filter(x => x[0] !== 'tolto' || conTolti).map(([id, nome]) => {
       const b = bottone('', null, () => { sezione = id; scrivi('videoteca.sezione', id); disegna(); scrollTo(0, 0); });
       b.setAttribute('role', 'tab'); b.setAttribute('aria-selected', id === sezione);
@@ -186,10 +184,9 @@
     $('griglia').replaceChildren(...l.map((v, i) => {
       const t = bottone('tessera', null, () => apri(l, i)), img = nodo('img'), q = programmato(v), fr = v.lingua === 'en' && gemello(v);
       t.dataset.file = v.video; img.alt = '';
-      t.setAttribute('aria-label', `${v.numero ? `Numero ${v.numero}. ` : ''}${v.titolo}. ${v.lingua === 'fr' ? 'In francese. ' : fr ? 'C\'è anche in francese. ' : ''}` + v.app.map(a => `${APP[a.nome]}: ${a.stato === 'uscito' ? 'uscito' : a.stato === 'programmato' ? 'in programma' : 'da pubblicare'}`).join(', '));
+      t.setAttribute('aria-label', `${v.titolo}. ${v.lingua === 'fr' ? 'In francese. ' : fr ? 'C\'è anche in francese. ' : ''}` + v.app.map(a => `${APP[a.nome]}: ${a.stato === 'uscito' ? 'uscito' : a.stato === 'programmato' ? 'in programma' : 'da pubblicare'}`).join(', '));
       const giu = nodo('span', 'giu'), s = nodo('span', 'segni'), cima = nodo('span', 'cima');
       giu.append(disegno('M12 5v13M6 12l6 6 6-6')); s.append(...v.app.map(segno));
-      if (v.numero) cima.append(nodo('span', 'num', numero(v)));
       if (fr) cima.append(nodo('span', 'fr', 'FR ✓'));
       if (v.lingua === 'fr') cima.append(nodo('span', 'fr', 'FR'));
       if (q) cima.append(nodo('span', '', giorno(q, true)));
@@ -263,7 +260,6 @@
     pausa.append(disegno('M6 3.5v17l15-8.5z')); pausa.setAttribute('aria-label', 'Riprendi il video');
     s.append(img, nodo('span', 'attesa'), pausa);
     altro.append(nodo('span', 'piu', 'Mostra altro'), nodo('span', 'meno', 'Mostra meno')); altro.setAttribute('aria-expanded', feed.classList.contains('aperto'));
-    if (v.numero) h.append(nodo('span', 'num', numero(v)));
     h.append(v.titolo); riga.append(h, altro);
     rigaVoto.append(stelle(v));
     if (g) rigaVoto.append(bottone('gemello', v.lingua === 'en' ? 'FR ✓ Guarda' : 'Guarda in inglese', () => apri([g], 0)));
@@ -283,7 +279,7 @@
     barra.type = 'range'; barra.min = 0; barra.max = 1000; barra.value = 0; barra.setAttribute('aria-label', 'Punto del video');
     barra.oninput = () => { if (lettore.duration) lettore.currentTime = barra.value / 1000 * lettore.duration; barra.style.setProperty('--p', barra.value / 10 + '%'); };
     tastoPausa.append(disegno('M7 4h3.5v16H7zM13.5 4H17v16h-3.5z'), disegno('M6 3.5v17l15-8.5z')); tastoPausa.setAttribute('aria-label', 'Ferma o riprendi il video');
-    comandi.append(tastoPausa, barra); sotto.append(riga, resto, comandi); q.append(s, sotto);
+    comandi.append(tastoPausa, barra); sotto.append(riga, ...tastoScelta(v), resto, comandi); q.append(s, sotto);
     // Telefono: un tocco sul video toglie o rimette tutto quello che gli sta sopra; si ferma col tastino accanto alla barra.
     // Schermi larghi: i dati stanno di fianco e non coprono niente, quindi il clic sul video lo ferma come prima.
     q.onclick = e => {
@@ -293,14 +289,35 @@
     };
     return { q, img, barra, v, doveSta, giudizi };
   }
+  /* ---- «Da pubblicare» (Etto, 25/12): sposta di sezione il video che si sta guardando, insieme al suo francese se c'è, e passa al dopo.
+     Sta sempre in vista, anche coi dettagli chiusi: così si scorrono tutti e si sceglie senza aprire niente. ---- */
+  const insieme = v => { const g = gemello(v); return g && g.stato === v.stato ? [v, g] : [v]; };
+  function tastoScelta(v) {
+    if (!pieno || v.tolto || !['decidere', 'pronto'].includes(v.stato)) return [];
+    const si = v.stato === 'decidere', b = bottone(si ? 'scegli' : 'scegli indietro', null, () => { b.disabled = true; scegli(v, si).then(ok => { if (!ok) b.disabled = false; }); });
+    b.append(disegno(si ? 'M5 12.5l4.5 4.5L19 7.5' : 'M9 7L4 12l5 5M4.5 12H15a5 5 0 0 1 0 10'), nodo('span', '', si ? 'Da pubblicare' : 'Rimetti in «Da decidere»'));
+    return [b];
+  }
+  async function scegli(v, si) {
+    const l = insieme(v), era = programmato(v) || l.some(programmato);
+    try { await chiama('videoteca_scegli', { p_chiave: chiave, p_video: l.map(x => x.id), p_si: si }); }
+    catch (e) { avvisa(e.status === 409 ? (si ? 'È stato tolto dall\'app: prima rimettilo.' : 'Sta uscendo proprio adesso: non si può più fermare.') : e.status === 403 ? 'Da questo telefono non si può.' : 'Non ci sono riuscito. Riprova tra poco.'); return false; }
+    for (const x of l) for (const y of [x, video.find(k => k.id === x.id)]) if (y) y.stato = si ? 'pronto' : 'decidere';
+    mostrato = ''; daRidisegnare = true;
+    avvisa(!si ? `«${v.titolo}» è di nuovo in «Da decidere»${era ? ' e non esce più' : ''}.`
+      : v.coppia ? `«${v.titolo}» è in «Da pubblicare». Esce in coppia con NoteGuide: scrivi a Claude e fissa l'ora.`
+        : `«${v.titolo}» è in «Da pubblicare»${l.length > 1 ? ', anche in francese' : ''}. Esce da solo su Instagram.`);
+    via(v); aggiorna();
+    return true;
+  }
   /* ---- togliere un video che non piace (Etto, 24/12). Vale per tutti e tre; non cancella niente e si può rimettere da «Tolti» ---- */
   function chiediTogli(v) {
-    if (programmato(v)) { avvisa('È in programma: prima toglilo dal programma, in Obiettivi.'); return; }
+    if (programmato(v)) { avvisa(v.stato === 'pronto' ? 'È in programma: prima rimettilo in «Da decidere».' : 'È in programma: prima toglilo dal programma, in Obiettivi.'); return; }
     const g = gemello(v), azioni = nodo('div', 'po-azioni'), fai = l => e => { e.currentTarget.disabled = true; window.Obiettivi.chiudi(); togli(l, true); };
     azioni.append(bottone('to-si', g ? 'Togli solo questo' : 'Togli', fai([v])));
-    if (g && !programmato(g)) azioni.append(bottone('to-si', `Togli anche ${g.lingua === 'fr' ? 'il francese' : 'l\'inglese'} (${numero(g)})`, fai([v, g])));
+    if (g && !programmato(g)) azioni.append(bottone('to-si', `Togli anche ${g.lingua === 'fr' ? 'il francese' : 'l\'inglese'}`, fai([v, g])));
     azioni.append(bottone('po-altro', 'Annulla', () => window.Obiettivi.chiudi()));
-    window.Obiettivi.foglio(`Togliere il ${v.numero ? 'video N. ' + v.numero : 'video'}?`, nodo('p', 'pr-nota', `«${v.titolo}» sparisce dall'app per tutti e tre e non si può più programmare. Non viene cancellato: lo ritrovi nella sezione «Tolti» e lo rimetti quando vuoi.`), azioni);
+    window.Obiettivi.foglio('Togliere il video?', nodo('p', 'pr-nota', `«${v.titolo}» sparisce dall'app per tutti e tre e non si può più programmare. Non viene cancellato: lo ritrovi nella sezione «Tolti» e lo rimetti quando vuoi.`), azioni);
   }
   async function togli(l, si) {
     const fatti = [];
@@ -312,7 +329,7 @@
     if (!fatti.length) { quadri.forEach(x => x.q.querySelectorAll('.togli').forEach(b => { b.disabled = false; })); return; }
     for (const v of fatti) { if (si) v.tolto = { da: io || undefined, quando: new Date().toISOString() }; else delete v.tolto; }
     mostrato = ''; daRidisegnare = true;
-    const quali = fatti.map(v => numero(v) || `«${v.titolo}»`).join(' e ');
+    const quali = fatti.map(v => `«${v.titolo}»`).join(' e ');
     avvisa(!si ? `Rimesso ${quali} nell'app.` : fatti.length > 1 ? `Tolti ${quali}. Li ritrovi in «Tolti».` : `Tolto ${quali}. Lo ritrovi in «Tolti».`);
     fatti.forEach(via);
     aggiorna();
@@ -462,7 +479,7 @@
     if (si) { window.Cruscotto.entra(); window.Obiettivi.aggiorna(); } else { window.Cruscotto.esci(); window.Obiettivi.esci(); }
     if (cambia && $('porta').hidden) { vai(parte); if (feed.hidden) disegna(); else daRidisegnare = true; }
   }
-  window.App = { sono, APP, giorno: q => giorno(q, true), nodo, bottone, disegno, segno, copertina, apri, avvisa, vai, chiama: (n, c) => chiama(n, { p_chiave: chiave, ...c }), video: () => video, gemello, nome, voto: id => voti[id] || 0,
+  window.App = { sono, APP, giorno: q => giorno(q, true), nodo, bottone, disegno, segno, copertina, apri, avvisa, vai, chiama: (n, c) => chiama(n, { p_chiave: chiave, ...c }), video: () => video, gemello, voto: id => voti[id] || 0,
     leggi, scrivi, aggiorna: () => aggiorna(), STELLA, PERSONE };
   function applica(l) {
     const testo = JSON.stringify(l);

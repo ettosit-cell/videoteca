@@ -20,7 +20,7 @@
   .riga h1 { font-size: 22px; }
   .sezioni { grid-template-columns: repeat(3, auto); justify-content: start; gap: 28px; padding: 0 24px; }
   .sezioni button:nth-child(4) { padding-inline: 0; }
-  .titolo .num { margin: 0 0 6px; font-size: 15px; line-height: 22px; padding: 1px 9px; border-radius: 11px; display: table; }
+  .sotto .scegli { min-height: 52px; margin: 0; }
   .sotto .togli { min-height: 44px; font-size: 15px; }
   .sotto .togli:hover { background: rgba(255, 255, 255, .1); }
   .to-si:hover { background: #912018; }
@@ -133,7 +133,8 @@
   .ob-carta:not(:disabled):hover { outline: 2.5px solid #9aa5b3; outline-offset: -2.5px; }
   .ob-carta.libero:not(:disabled):hover { outline: 0; border-color: var(--accento); color: var(--accento); }
   .salta:not(:disabled):hover, .chiudi:hover { background: rgba(255, 255, 255, .3); }
-  .sotto .programma:hover { background: #e4e8ed; }
+  .sotto .programma:hover, .sotto .scegli.indietro:hover { background: rgba(255, 255, 255, .3); }
+  .sotto .scegli:not(.indietro):hover { background: #e4e8ed; }
   .c-tendina summary:hover { background: #f6f7f9; }
 }
 @media (prefers-reduced-motion: reduce) { .tessera:hover > img { transform: none; } }

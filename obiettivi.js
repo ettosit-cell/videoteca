@@ -16,8 +16,8 @@
   const nomeGiorno = g => g === dati.oggi ? 'Oggi' : g === piu(dati.oggi, 1) ? 'Domani' : g === piu(dati.oggi, -1) ? 'Ieri' : fGiorno.format(new Date(g + 'T12:00:00Z'));
   const passato = p => new Date(p.ora) <= Date.now();
   const riempibile = p => p.stato === 'libero' && p.giorno >= dati.oggi;
-  const quando = p => p.giorno === dati.oggi && passato(p) ? 'appena possibile' : `${nomeGiorno(p.giorno).toLowerCase()} alle ${ora(p.ora)}`;
-  const titoloDi = id => { const v = A().video().find(x => x.id === id); return v ? A().nome(v) : 'Video'; };
+  const quando = p => p.giorno === dati.oggi && passato(p) ? 'appena possibile' : `${ora(p.ora) < '06' ? (p.giorno === dati.oggi ? 'stanotte' : `la notte dopo ${nomeGiorno(p.giorno).toLowerCase()}`) : nomeGiorno(p.giorno).toLowerCase()} alle ${ora(p.ora)}`;
+  const titoloDi = id => { const v = A().video().find(x => x.id === id); return v ? v.titolo : 'Video'; };
   const immagine = v => { const i = A().nodo('img'); i.alt = ''; A().copertina(i, v); return i; };
   // Dove sta già un video: i posti occupati e le uscite registrate, anche quelle fatte a mano.
   const giaSu = (v, canale) => dati.posti.find(p => p.video === v.id && p.canale === canale && p.stato !== 'libero')
@@ -93,7 +93,7 @@
       const sez = nodo('section', 'ob-social'), h = nodo('h2'), righe = nodo('div', 'ob-paesi'), largo = Math.max(...['fr', 'us'].map(x => suoi.filter(p => paese(p) === x).length));
       h.append(segno({ nome: s, stato: 'uscito' }), nodo('span', '', APP[s]), nodo('em', '', `${suoi.filter(p => p.stato === 'pubblicato').length} di ${suoi.length}`));
       if (largo > 2) righe.classList.add('impilati');
-      righe.style.setProperty('--n', Math.max(largo, 2));
+      righe.style.setProperty('--n', largo > 5 ? Math.ceil(largo / 2) : Math.max(largo, 2));   // otto posti: due file da quattro
       for (const x of ['fr', 'us']) {
         const r = nodo('div', 'ob-paese'), f = nodo('div', 'ob-fila');
         f.append(...suoi.filter(p => paese(p) === x).map(carta)); r.append(nodo('h3', '', PAESI[x]), f); righe.append(r);
@@ -178,14 +178,14 @@
             return r;
           }));
           return sez;
-        }), versioni.some(x => x.senzaTesto) ? nodo('p', 'pr-nota pr-manca', `A questo video manca ancora il testo del post: per questo non si può programmare. Scrivi a Claude in chat «prepara il ${versioni.find(x => x.senzaTesto).numero ? 'numero ' + versioni.find(x => x.senzaTesto).numero : 'video'}» e poi lo programmi da qui.`) : '',
+        }), versioni.some(x => x.senzaTesto) ? nodo('p', 'pr-nota pr-manca', `A questo video manca ancora il testo del post: per questo non si può programmare. Scrivi a Claude in chat «prepara ${versioni.find(x => x.senzaTesto).titolo}» e poi lo programmi da qui.`) : '',
         nota ? nodo('p', 'pr-nota', nota) : '');
       const l = [...scelti.values()];
       vai.disabled = !l.length;
       vai.textContent = !l.length ? 'Scegli dove e a che ora' : l.length === 1 ? `Programma ${luogo(l[0])}, ${quando(l[0])}` : `Programma in ${l.length} posti`;
     }
     riempi();
-    foglio(A().nome(v), corpo, piede);
+    foglio(v.titolo, corpo, piede);
   }
 
   /* ---- da un posto della sezione Obiettivi ---- */
@@ -212,8 +212,8 @@
     });
     vai.disabled = true; piede.append(vai);
     griglia.append(...l.map(v => {
-      const b = bottone('sc-video', null, () => { scelto = v; [...griglia.children].forEach(x => x.setAttribute('aria-pressed', x === b)); vai.disabled = false; vai.textContent = `Programma «${A().nome(v)}»`; });
-      b.setAttribute('aria-pressed', false); b.append(immagine(v), nodo('span', '', A().nome(v)));
+      const b = bottone('sc-video', null, () => { scelto = v; [...griglia.children].forEach(x => x.setAttribute('aria-pressed', x === b)); vai.disabled = false; vai.textContent = `Programma «${v.titolo}»`; });
+      b.setAttribute('aria-pressed', false); b.append(immagine(v), nodo('span', '', v.titolo));
       if (voto(v)) b.append(nodo('em', '', '★ ' + voto(v)));
       return b;
     }));

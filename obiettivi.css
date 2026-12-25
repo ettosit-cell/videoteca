@@ -55,7 +55,7 @@
 .ob-tondo svg { width: 13px; height: 13px; fill: none; stroke: currentColor; stroke-width: 3.2; stroke-linecap: round; stroke-linejoin: round; }
 .errore .ob-tondo { background: var(--errore); }
 
-.sotto .programma { display: flex; align-items: center; justify-content: center; gap: 8px; width: 100%; min-height: 42px; margin: 4px 0 2px; border-radius: 12px; background: #fff; color: #0f1419; font-size: 15px; font-weight: 700; }
+.sotto .programma { display: flex; align-items: center; justify-content: center; gap: 8px; width: 100%; min-height: 42px; margin: 4px 0 2px; border-radius: 12px; background: rgba(255, 255, 255, .2); color: #fff; font-size: 14px; font-weight: 600; }
 .programma svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2.1; stroke-linecap: round; stroke-linejoin: round; }
 
 .foglio { position: fixed; inset: 0; z-index: 8; display: flex; align-items: flex-end; justify-content: center; }

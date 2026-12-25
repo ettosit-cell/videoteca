@@ -150,7 +150,7 @@
       lista.replaceChildren(...(l.length ? l.map(uno) : [nodo('p', 'cm-vuoto', 'Ancora nessun commento su questo video.')]));
     };
     aperto = v.id;
-    window.Obiettivi.foglio('Commenti · ' + window.App.nome(v), scrivi, lista);
+    window.Obiettivi.foglio('Commenti · ' + v.titolo, scrivi, lista);
     ridisegna(); stato();
     leggi().catch(() => {});
     const guardia = setInterval(() => { if (!scrivi.isConnected || $('foglio').hidden) { clearInterval(guardia); if (aperto === v.id) aperto = null; smetti(false); zitto(); } }, 400);

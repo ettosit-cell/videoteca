@@ -714,7 +714,7 @@
       return el('li', null,
         el('span', { class: 'pos' }, i < 3 ? faccina(['🥇', '🥈', '🥉'][i]) : String(i + 1)),
         el('span', { class: 'top-foto' }, img, p.social ? logo(p.social) : null),
-        el('span', { class: 'top-testo' }, el('b', { text: v ? window.App.nome(v) : p.titolo }),
+        el('span', { class: 'top-testo' }, el('b', { text: v ? v.titolo : p.titolo }),
           el('span', { text: dovePost(p) + ' · ' + fGiorno.format(dataDi(p.giorno)) }),
           p.link ? el('a', { href: p.link, target: '_blank', rel: 'noopener noreferrer', text: 'Apri' }) : null),
         el('span', { class: 'viste' }, el('b', { text: grande(p.viste) }), el('span', { text: 'visualizzazioni' })));
