@@ -87,7 +87,7 @@
 
     const avvisi = [];
     if (dati.motore && Date.now() - new Date(dati.motore) > 20 * 60000) avvisi.push(`Il PC che pubblica non risponde dalle ${ora(dati.motore)}. Finché è spento non esce niente.`);
-    for (const c of Object.keys(dati.fermi || {})) avvisi.push(`${luogo({ canale: c })} è fermo dopo un errore: va controllato prima di ripartire.`);
+    for (const c of Object.keys(dati.fermi || {})) avvisi.push(c === 'coppie' ? `Coppie NoteGuide: ${dati.fermi.coppie}` : `${luogo({ canale: c })} è fermo dopo un errore: va controllato prima di ripartire.`);
 
     const sezioni = SOCIAL.map(s => [s, l.filter(p => social(p) === s)]).filter(([, suoi]) => suoi.length).map(([s, suoi]) => {
       const sez = nodo('section', 'ob-social'), h = nodo('h2'), righe = nodo('div', 'ob-paesi'), largo = Math.max(...['fr', 'us'].map(x => suoi.filter(p => paese(p) === x).length));
