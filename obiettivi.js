@@ -15,13 +15,17 @@
   const piu = (g, n) => { const d = new Date(g + 'T12:00:00Z'); d.setUTCDate(d.getUTCDate() + n); return d.toISOString().slice(0, 10); };
   const nomeGiorno = g => g === dati.oggi ? 'Oggi' : g === piu(dati.oggi, 1) ? 'Domani' : g === piu(dati.oggi, -1) ? 'Ieri' : fGiorno.format(new Date(g + 'T12:00:00Z'));
   const passato = p => new Date(p.ora) <= Date.now();
-  const riempibile = p => p.stato === 'libero' && p.giorno >= dati.oggi;
+  // I posti riempiti dal Direttore per le persone valgono come liberi: chi sceglie passa davanti e lui si sistema intorno (Etto, 26/12).
+  const suo = p => p.da === 'direttore' && !passato(p);
+  const riempibile = p => (p.stato === 'libero' || suo(p)) && p.giorno >= dati.oggi;
   const quando = p => p.giorno === dati.oggi && passato(p) ? 'appena possibile' : `${ora(p.ora) < '06' ? (p.giorno === dati.oggi ? 'stanotte' : `la notte dopo ${nomeGiorno(p.giorno).toLowerCase()}`) : nomeGiorno(p.giorno).toLowerCase()} alle ${ora(p.ora)}`;
   const titoloDi = id => { const v = A().video().find(x => x.id === id); return v ? v.titolo : 'Video'; };
   const immagine = v => { const i = A().nodo('img'); i.alt = ''; A().copertina(i, v); return i; };
   // Dove sta già un video: i posti occupati e le uscite registrate, anche quelle fatte a mano.
-  const giaSu = (v, canale) => dati.posti.find(p => p.video === v.id && p.canale === canale && p.stato !== 'libero')
-    || v.app.find(a => a.nome === canale.split('-')[0] && a.stato !== 'da_fare');
+  const giaSu = (v, canale) => {
+    const p = dati.posti.find(x => x.video === v.id && x.canale === canale && x.stato !== 'libero');
+    return p ? (suo(p) ? undefined : p) : v.app.find(a => a.nome === canale.split('-')[0] && a.stato !== 'da_fare');
+  };
 
   /* ---- lettura e scrittura ---- */
   function prendi(d) {
@@ -61,8 +65,9 @@
       if (passato(p)) c.classList.add('tardi');
       c.append(o);
     }
+    if (suo(p)) c.append(nodo('span', 'ob-auto', 'auto'));
     c.append(nodo('span', 'ob-ora', p.stato === 'in_corso' ? 'esce ora' : ora(p.uscito || p.ora)));
-    c.setAttribute('aria-label', `${luogo(p)}, ${ora(p.uscito || p.ora)}: ` + ({ pubblicato: 'pubblicato, ', programmato: 'programmato, ', in_corso: 'sta uscendo, ', errore: 'non riuscito, ' }[p.stato] || 'da riempire') + (p.video ? titoloDi(p.video) : ''));
+    c.setAttribute('aria-label', `${luogo(p)}, ${ora(p.uscito || p.ora)}: ` + ({ pubblicato: 'pubblicato, ', programmato: suo(p) ? 'scelto dal Direttore, ' : 'programmato, ', in_corso: 'sta uscendo, ', errore: 'non riuscito, ' }[p.stato] || 'da riempire') + (p.video ? titoloDi(p.video) : ''));
     return c;
   }
   function disegna() {
@@ -101,7 +106,31 @@
       sez.append(h, righe);
       return sez;
     });
-    q.replaceChildren(testa, conto, ...avvisi.map(t => nodo('p', 'ob-avviso', t)), ...sezioni);
+    q.replaceChildren(testa, conto, ...avvisi.map(t => nodo('p', 'ob-avviso', t)), ...proposte(), ...direttore(), ...sezioni);
+  }
+  /* ---- il Direttore: che cosa ha deciso, e i problemi che ha trovato con la soluzione che propone (Etto, 26/12: «la propone sempre a Squatto») ---- */
+  let aperto = false;
+  function direttore() {
+    const { nodo, bottone } = A(), d = dati.direttore;
+    if (!d || !d.testo) return [];
+    const s = nodo('section', 'ob-dir'), h = nodo('h2'), t = nodo('p', aperto ? '' : 'corto', d.testo);
+    const b = bottone('ob-altro', aperto ? 'Chiudi' : 'Leggi tutto', () => { aperto = !aperto; t.className = aperto ? '' : 'corto'; b.textContent = aperto ? 'Chiudi' : 'Leggi tutto'; });
+    h.append('Il Direttore', nodo('em', '', A().giorno(d.quando, true))); s.append(h, t, b);
+    return [s];
+  }
+  const ESITI = { si: 'Detto di sì', no: 'Detto di no', fatta: 'Fatto' };
+  function proposte() {
+    const { nodo, bottone } = A();
+    return (dati.proposte || []).map(r => {
+      const s = nodo('section', `ob-prop ${r.gravita} ${r.stato}`), h = nodo('h2', '', r.titolo), ol = nodo('ol');
+      s.append(nodo('span', 'ob-per', r.stato === 'aperta' ? `Problema · per ${r.per}` : `${ESITI[r.stato]}${r.da ? ` da ${r.da[0].toUpperCase()}${r.da.slice(1)}` : ''}`), h);
+      if (r.stato !== 'aperta') return s;
+      ol.append(...(r.passi || []).map(x => nodo('li', '', x)));
+      const az = nodo('div', 'ob-risp'), di = (stato, testo, fatto) => bottone(stato, testo, e => { e.currentTarget.disabled = true; salva('wilgo_rispondi', { p_id: r.id, p_stato: stato }, fatto); });
+      az.append(di('fatta', 'Fatto', 'Segnato come fatto: il Direttore controlla.'), di('si', 'Va bene', 'Risposta mandata al Direttore.'), di('no', 'No', 'Va bene: il Direttore non lo ripropone.'));
+      s.append(nodo('p', '', r.testo), ol, az);
+      return s;
+    });
   }
 
   /* ---- il foglio che sale dal basso: si chiude anche col tasto indietro del telefono ---- */
@@ -161,7 +190,8 @@
       if (!liberi.length) return [nodo('span', 'pr-no', 'nessun posto libero')];
       return liberi.map(p => {
         const b = bottone('pr-ora', passato(p) ? 'Subito' : ora(p.ora), () => { if (scelti.get(canale)?.id === p.id) scelti.delete(canale); else scelti.set(canale, p); riempi(); });
-        b.setAttribute('aria-pressed', scelti.get(canale)?.id === p.id); b.setAttribute('aria-label', `${luogo(p)}, ${quando(p)}`);
+        b.setAttribute('aria-pressed', scelti.get(canale)?.id === p.id); b.setAttribute('aria-label', `${luogo(p)}, ${quando(p)}` + (suo(p) ? `, al posto di ${titoloDi(p.video)}` : ''));
+        if (suo(p)) b.classList.add('auto');
         return b;
       });
     }
@@ -179,6 +209,7 @@
           }));
           return sez;
         }), versioni.some(x => x.senzaTesto) ? nodo('p', 'pr-nota pr-manca', `A questo video manca ancora il testo del post: per questo non si può programmare. Scrivi a Claude in chat «prepara ${versioni.find(x => x.senzaTesto).titolo}» e poi lo programmi da qui.`) : '',
+        dati.posti.some(p => p.giorno === g && suo(p)) ? nodo('p', 'pr-nota', 'Gli orari col bordo sono già riempiti dal Direttore: puoi prenderli, lui sposta il suo video.') : '',
         nota ? nodo('p', 'pr-nota', nota) : '');
       const l = [...scelti.values()];
       vai.disabled = !l.length;
@@ -193,11 +224,12 @@
     if (p.stato === 'libero') { scegliVideo(p); return; }
     const { nodo, bottone, APP } = A(), v = A().video().find(x => x.id === p.video), scheda = nodo('div', 'po-scheda'), testi = nodo('div'), azioni = nodo('div', 'po-azioni');
     if (v) scheda.append(immagine(v));
-    testi.append(nodo('b', '', titoloDi(p.video)), nodo('span', '', ({ pubblicato: 'Pubblicato', programmato: 'Programmato', in_corso: 'Sta uscendo adesso', errore: 'Non riuscito' }[p.stato]) + ` · ${nomeGiorno(p.giorno)}, ${ora(p.uscito || p.ora)}`));
+    testi.append(nodo('b', '', titoloDi(p.video)), nodo('span', '', ({ pubblicato: 'Pubblicato', programmato: suo(p) ? 'Scelto dal Direttore' : 'Programmato', in_corso: 'Sta uscendo adesso', errore: 'Non riuscito' }[p.stato]) + ` · ${nomeGiorno(p.giorno)}, ${ora(p.uscito || p.ora)}`));
     if (p.errore) testi.append(nodo('span', 'po-errore', p.errore));
     scheda.append(testi);
     if (/^https:\/\//.test(p.link || '')) { const a = nodo('a', 'pr-vai', 'Apri su ' + APP[social(p)]); a.href = p.link; a.target = '_blank'; a.rel = 'noopener noreferrer'; azioni.append(a); }
     if (v) azioni.append(bottone('po-altro', 'Guarda il video', () => { chiudiDaTasto(); setTimeout(() => A().apri([v], 0), 120); }));
+    if (suo(p)) azioni.append(bottone('po-altro', 'Metti un altro video', () => scegliVideo(p)));
     if (p.stato === 'programmato' || p.stato === 'errore') azioni.append(bottone('po-togli', 'Togli dal programma', e => { e.currentTarget.disabled = true; salva('wilgo_libera', { p_posto: p.id }, 'Tolto: il posto è di nuovo libero.').then(ok => { if (!ok) chiudiDaTasto(); }); }));
     foglio(luogo(p), scheda, azioni);
   }

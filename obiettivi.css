@@ -31,6 +31,25 @@
 .ob-voci .programmato::before { background: #6d95f5; }
 .ob-voci .errore::before { background: var(--errore); }
 .ob-avviso { margin-top: 12px; padding: 10px 14px; border-radius: 12px; background: #fdecea; color: #7a1b12; font-size: 14px; }
+.ob-dir { margin-top: 16px; padding: 12px 14px; border-radius: 14px; background: #f3f5f8; }
+.ob-dir h2 { display: flex; align-items: baseline; gap: 8px; font-size: 16px; }
+.ob-dir em { margin-left: auto; font-style: normal; font-size: 13px; font-weight: 500; color: var(--soffuso); font-variant-numeric: tabular-nums; }
+.ob-dir p { margin-top: 4px; white-space: pre-line; }
+.ob-dir p.corto { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; overflow: hidden; }
+.ob-altro { min-height: 36px; color: var(--accento); font-size: 14px; font-weight: 600; }
+.ob-prop { margin-top: 14px; padding: 12px 14px 14px; border-radius: 14px; background: #fff4e5; color: #4a2b00; }
+.ob-prop.alta.aperta { background: #fdecea; color: #5c140d; }
+.ob-prop.si, .ob-prop.no, .ob-prop.fatta { background: #f3f5f8; color: var(--soffuso); padding-block: 10px; }
+.ob-prop h2 { font-size: 16px; line-height: 1.3; }
+.ob-per { display: block; margin-bottom: 2px; font-size: 13px; font-weight: 600; }
+.ob-prop p { margin-top: 6px; }
+.ob-prop ol { margin: 8px 0 0; padding-left: 20px; }
+.ob-prop li { margin-top: 4px; overflow-wrap: anywhere; }
+.ob-risp { display: flex; gap: 8px; margin-top: 12px; }
+.ob-risp button { flex: 1; min-height: 44px; border-radius: 12px; background: #fff; color: var(--inchiostro); font-size: 15px; font-weight: 600; }
+.ob-risp .fatta { background: var(--inchiostro); color: #fff; }
+.ob-auto { position: absolute; left: 4px; top: 4px; padding: 1px 6px; border-radius: 8px; background: rgba(15, 20, 25, .72); color: #fff; font-size: 11px; line-height: 1.4; font-weight: 600; }
+.pr-ora.auto:not([aria-pressed="true"]) { background: none; box-shadow: inset 0 0 0 1.5px #b4bcc7; }
 .ob-social { margin-top: 22px; }
 .ob-social h2 { display: flex; align-items: center; gap: 8px; font-size: 16px; }
 .ob-social h2 .segno { width: 24px; height: 24px; }
